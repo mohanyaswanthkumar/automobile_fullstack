@@ -1,0 +1,32 @@
+---
+# Step 1: Java on all microservice instances
+- name: Install Java
+  hosts: microservices
+  become: yes
+  roles: [java]
+
+# Step 2: Service Registry FIRST — others need Eureka running
+- name: Deploy Service Registry
+  hosts: service_registry
+  become: yes
+  vars_files: ["../vars/secrets.yml"]
+  roles: [microservices]
+
+# Step 3: Wait for Eureka before deploying dependents
+- name: Wait for Eureka to be ready
+  hosts: service_registry
+  tasks:
+    - uri:
+        url: "http://localhost:8761/actuator/health"
+        status_code: 200
+      retries: 12
+      delay: 10
+      register: r
+      until: r.status == 200
+
+# Step 4: Deploy remaining 6 microservices in parallel
+- name: Deploy all other microservices
+  hosts: api_gateway:user_service:vehicle_service:cart_service:order_service:service_request
+  become: yes
+  vars_files: ["../vars/secrets.yml"]
+  roles: [microservices]

@@ -1,0 +1,38 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'service-registry'
+    static_configs:
+      - targets: ['{{ service_registry_ip }}:8761']
+
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['{{ api_gateway_ip }}:8080']
+
+  - job_name: 'userservice'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['{{ user_service_ip }}:8081']
+
+  - job_name: 'vehicleservice'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['{{ vehicle_service_ip }}:8082']
+
+  - job_name: 'cartservice'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['{{ cart_service_ip }}:8083']
+
+  - job_name: 'orderservice'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['{{ order_service_ip }}:8084']
+
+  - job_name: 'servicerequest'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['{{ service_request_ip }}:8085']

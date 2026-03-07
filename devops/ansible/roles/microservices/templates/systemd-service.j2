@@ -1,0 +1,19 @@
+[Unit]
+Description=AutoVault {{ service_name }}
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/autovault/{{ service_name }}
+ExecStart=/usr/bin/java \
+  -Xms256m -Xmx512m \
+  -jar /opt/autovault/{{ service_name }}/app.jar \
+  --spring.config.location=/opt/autovault/{{ service_name }}/application.properties
+Restart=always
+RestartSec=15
+StandardOutput=append:/var/log/autovault/{{ service_name }}/app.log
+StandardError=append:/var/log/autovault/{{ service_name }}/error.log
+
+[Install]
+WantedBy=multi-user.target

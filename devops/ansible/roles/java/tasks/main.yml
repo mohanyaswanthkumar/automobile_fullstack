@@ -1,0 +1,26 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  become: yes
+
+- name: Install Java 17
+  apt:
+    name: openjdk-17-jdk
+    state: present
+  become: yes
+
+- name: Set JAVA_HOME
+  lineinfile:
+    path: /etc/environment
+    line: 'JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"'
+    create: yes
+  become: yes
+
+- name: Verify Java
+  command: java -version
+  register: java_ver
+  changed_when: false
+
+- debug: msg="{{ java_ver.stderr }}"

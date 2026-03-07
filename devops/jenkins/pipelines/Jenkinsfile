@@ -1,0 +1,216 @@
+// ================================================================
+// AutoVault Jenkins Pipeline
+// Repo structure:
+//   automobile_fullstack/
+//     Automobile-Backend/   ← 7 Spring Boot microservices
+//     autovault/            ← React frontend
+//     devops/               ← this file lives here
+// ================================================================
+pipeline {
+    agent any
+
+    environment {
+        AWS_REGION         = 'ap-south-1'
+        AWS_CREDS          = 'aws-credentials'       // Jenkins credential ID
+        SSH_KEY_CRED       = 'autovault-ec2-ssh-key' // Jenkins SSH key credential
+        SECRETS_YML_CRED   = 'ansible-secrets-yml'   // Jenkins secret file
+        TF_VARS_CRED       = 'terraform-tfvars'      // Jenkins secret file
+        GH_CREDS           = 'github-credentials'
+        CF_ID_CRED         = 'autovault-cloudfront-id'
+        S3_BUCKET_CRED     = 'autovault-s3-bucket'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/mohanyaswanthkumar/automobile_fullstack.git',
+                    credentialsId: env.GH_CREDS
+                echo "Checked out automobile_fullstack"
+            }
+        }
+
+        // ── Build all 7 Spring Boot JARs ──────────────────────
+        stage('Build Backend') {
+            steps {
+                script {
+                    // Automobile-Backend contains subdirectories, each is a Maven module
+                    def services = [
+                        'service-registry',
+                        'api-gateway',
+                        'user-service',
+                        'vehicle-service',
+                        'cart-service',
+                        'order-service',
+                        'service-request-service'
+                    ]
+                    services.each { svc ->
+                        echo "Building: Automobile-Backend/${svc}"
+                        dir("Automobile-Backend/${svc}") {
+                            sh 'mvn clean package -DskipTests -q'
+                        }
+                    }
+                    // Collect JARs → devops/build/
+                    sh 'mkdir -p devops/build'
+                    sh '''
+                      find Automobile-Backend -path "*/target/*.jar" \\
+                           -not -name "*sources*" \\
+                           -not -name "*javadoc*" \\
+                           -exec cp {} devops/build/ \\;
+                      ls -lh devops/build/
+                    '''
+                }
+            }
+        }
+
+        // ── Build React (autovault/) ───────────────────────────
+        stage('Build Frontend') {
+            steps {
+                script {
+                    // Get ALB DNS from previous Terraform state if exists
+                    def albDns = sh(
+                        script: '''
+                          cd devops/terraform/environments/prod
+                          terraform output -raw alb_dns_name 2>/dev/null || echo "pending"
+                        ''',
+                        returnStdout: true
+                    ).trim()
+
+                    dir('autovault') {
+                        sh 'npm ci --silent'
+                        sh "REACT_APP_API_BASE_URL=http://${albDns} npm run build"
+                    }
+                    echo "React build complete"
+                }
+            }
+        }
+
+        // ── Terraform: provision AWS infra ─────────────────────
+        stage('Terraform Apply') {
+            steps {
+                withCredentials([
+                    file(credentialsId: env.TF_VARS_CRED, variable: 'TF_VARS_FILE'),
+                    [$class: 'AmazonWebServicesCredentialsBinding', credentialsId: env.AWS_CREDS]
+                ]) {
+                    dir('devops/terraform/environments/prod') {
+                        sh 'cp $TF_VARS_FILE terraform.tfvars'
+                        sh 'terraform init -input=false'
+                        sh 'terraform plan -input=false -out=tfplan'
+                        sh 'terraform apply -input=false tfplan'
+
+                        // Save outputs for Ansible
+                        sh 'terraform output -json > ../../../ansible/vars/tf_outputs.json'
+                    }
+                }
+            }
+        }
+
+        // ── Merge Terraform outputs + secrets → Ansible vars ──
+        stage('Prepare Ansible Vars') {
+            steps {
+                withCredentials([file(credentialsId: env.SECRETS_YML_CRED, variable: 'SECRETS_FILE')]) {
+                    sh 'cp $SECRETS_FILE devops/ansible/vars/secrets.yml'
+                    sh '''
+                        python3 devops/scripts/generate-ansible-vars.py \
+                            --tf-output devops/ansible/vars/tf_outputs.json \
+                            --secrets   devops/ansible/vars/secrets.yml \
+                            --output    devops/ansible/vars/all_vars.yml
+                    '''
+                }
+            }
+        }
+
+        // ── Deploy backend via Ansible ─────────────────────────
+        stage('Deploy Backend') {
+            steps {
+                withCredentials([sshUserPrivateKey(
+                    credentialsId: env.SSH_KEY_CRED,
+                    keyFileVariable: 'SSH_KEY'
+                )]) {
+                    sh '''
+                        cp $SSH_KEY ~/.ssh/autovault-key.pem
+                        chmod 600 ~/.ssh/autovault-key.pem
+                    '''
+                    dir('devops/ansible') {
+                        sh '''
+                            ansible-playbook playbooks/deploy-all.yml \
+                                -e @vars/all_vars.yml \
+                                -v
+                        '''
+                    }
+                }
+            }
+        }
+
+        // ── Deploy frontend to S3 + invalidate CloudFront ─────
+        stage('Deploy Frontend') {
+            steps {
+                withCredentials([
+                    string(credentialsId: env.S3_BUCKET_CRED, variable: 'S3_BUCKET'),
+                    string(credentialsId: env.CF_ID_CRED,     variable: 'CF_ID'),
+                    [$class: 'AmazonWebServicesCredentialsBinding', credentialsId: env.AWS_CREDS]
+                ]) {
+                    sh '''
+                        # Static assets — cache 1 year
+                        aws s3 sync autovault/build/ s3://$S3_BUCKET \
+                            --delete \
+                            --cache-control "max-age=31536000,public" \
+                            --exclude "index.html"
+
+                        # index.html — no cache so users always get latest
+                        aws s3 cp autovault/build/index.html s3://$S3_BUCKET/index.html \
+                            --cache-control "no-cache,no-store,must-revalidate"
+
+                        # Bust CloudFront cache
+                        aws cloudfront create-invalidation \
+                            --distribution-id $CF_ID \
+                            --paths "/*"
+                    '''
+                }
+            }
+        }
+
+        // ── Final health check via ALB ─────────────────────────
+        stage('Health Check') {
+            steps {
+                script {
+                    def alb = sh(
+                        script: 'cd devops/terraform/environments/prod && terraform output -raw alb_dns_name',
+                        returnStdout: true
+                    ).trim()
+
+                    sh """
+                        echo "Checking: http://${alb}/actuator/health"
+                        for i in 1 2 3 4 5 6; do
+                            STATUS=\$(curl -s -o /dev/null -w "%{http_code}" http://${alb}/actuator/health || echo "000")
+                            echo "Attempt \$i — HTTP \$STATUS"
+                            [ "\$STATUS" = "200" ] && { echo "HEALTHY"; exit 0; }
+                            sleep 20
+                        done
+                        echo "UNHEALTHY after 2 minutes"
+                        exit 1
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo """
+=======================================================
+DEPLOYMENT SUCCESSFUL
+=======================================================
+Frontend  : CloudFront URL from terraform output
+Backend   : http://ALB_DNS/actuator/health
+Eureka    : http://SERVICE_REGISTRY_IP:8761
+Grafana   : http://GRAFANA_IP:3000   (admin)
+Prometheus: http://PROMETHEUS_IP:9090
+=======================================================
+            """
+        }
+        failure { echo "DEPLOYMENT FAILED — check stage logs above" }
+        always  { cleanWs() }
+    }
+}
