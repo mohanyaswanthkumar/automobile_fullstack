@@ -1,0 +1,3317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java &amp; Spring Boot — Complete Notes</title>
+<style>
+  :root{
+    --green:#2f8d46;
+    --green-dark:#256b36;
+    --bg:#ffffff;
+    --sidebar-bg:#1f2430;
+    --sidebar-bg-active:#2f8d46;
+    --text:#26292c;
+    --muted:#5b6570;
+    --code-bg:#1e1e2e;
+    --code-text:#d4d4dc;
+    --output-bg:#0f2f1c;
+    --output-text:#8ef0ac;
+    --border:#e3e6e8;
+    --note-bg:#fff8e1;
+    --note-border:#f0c14b;
+    --warn-bg:#fdecea;
+    --warn-border:#e57373;
+    --tip-bg:#e8f6ee;
+    --tip-border:#2f8d46;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:"Segoe UI", Arial, Helvetica, sans-serif;
+    color:var(--text); background:var(--bg); font-size:15.5px; line-height:1.65;
+  }
+  a{color:var(--green-dark); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  /* Top bar */
+  header.topbar{
+    position:fixed; top:0; left:0; right:0; height:56px; background:var(--green);
+    color:#fff; display:flex; align-items:center; padding:0 18px; z-index:1000;
+    box-shadow:0 1px 4px rgba(0,0,0,.15);
+  }
+  header.topbar .brand{font-size:20px; font-weight:700; letter-spacing:.3px;}
+  header.topbar .brand span{opacity:.85; font-weight:400; font-size:13px; margin-left:10px;}
+  #menuToggle{display:none; background:none;border:none;color:#fff;font-size:22px;cursor:pointer;margin-right:10px;}
+
+  /* Sidebar */
+  nav.sidebar{
+    position:fixed; top:56px; left:0; bottom:0; width:290px; overflow-y:auto;
+    background:var(--sidebar-bg); padding:10px 0 60px 0; z-index:900;
+  }
+  nav.sidebar .grp-title{
+    color:#8f9bb3; text-transform:uppercase; font-size:11.5px; letter-spacing:1px;
+    padding:16px 20px 6px; font-weight:700;
+  }
+  nav.sidebar a{
+    display:block; color:#c7cede; padding:7px 20px 7px 26px; font-size:14px;
+    border-left:3px solid transparent;
+  }
+  nav.sidebar a:hover{background:#2a3040; text-decoration:none; color:#fff;}
+  nav.sidebar a.active{background:#28344a; border-left:3px solid var(--sidebar-bg-active); color:#fff;}
+
+  /* Main content */
+  main{
+    margin-left:290px; margin-top:56px; padding:34px 46px 100px; max-width:980px;
+  }
+  section.topic{padding-top:8px; border-top:1px solid var(--border); margin-top:36px;}
+  section.topic:first-child{border-top:none; margin-top:0;}
+  h1.page-title{font-size:32px; margin:0 0 6px; color:var(--green-dark);}
+  h1.page-sub{font-size:15px; color:var(--muted); font-weight:400; margin-bottom:40px;}
+  h2{font-size:24px; color:var(--green-dark); margin-top:38px; padding-bottom:6px; border-bottom:2px solid var(--green);}
+  h3{font-size:19px; color:#1f2937; margin-top:26px;}
+  h4{font-size:16px; color:#1f2937; margin-top:20px;}
+  p{margin:10px 0;}
+  ul,ol{padding-left:24px;}
+  li{margin:5px 0;}
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:14.5px;}
+  table th,table td{border:1px solid var(--border); padding:8px 12px; text-align:left;}
+  table th{background:#f4f6f7; color:var(--green-dark);}
+  table tr:nth-child(even){background:#fafbfb;}
+
+  code{background:#f1f3f4; padding:2px 6px; border-radius:3px; font-family:"Consolas","Monaco",monospace; font-size:13.5px; color:#c0392b;}
+  pre{
+    background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:6px;
+    overflow-x:auto; font-family:"Consolas","Monaco",monospace; font-size:13.5px; line-height:1.55;
+    margin:12px 0;
+  }
+  pre code{background:none; padding:0; color:inherit; font-size:inherit;}
+  .filename{
+    background:#151521; color:#9fb0c9; font-family:"Consolas",monospace; font-size:12.5px;
+    padding:6px 14px; border-radius:6px 6px 0 0; margin:12px 0 -12px; display:inline-block;
+    border-bottom:2px solid var(--green);
+  }
+  .output{
+    background:var(--output-bg); color:var(--output-text); padding:14px 18px; border-radius:6px;
+    font-family:"Consolas","Monaco",monospace; font-size:13.5px; margin:8px 0 16px; white-space:pre-wrap;
+  }
+  .output::before{content:"▶ Output"; display:block; color:#5fd88a; font-size:11px; margin-bottom:6px; letter-spacing:1px; text-transform:uppercase;}
+
+  .note,.tip,.warn{padding:12px 16px; border-radius:4px; margin:16px 0; font-size:14.5px;}
+  .note{background:var(--note-bg); border-left:4px solid var(--note-border);}
+  .tip{background:var(--tip-bg); border-left:4px solid var(--tip-border);}
+  .warn{background:var(--warn-bg); border-left:4px solid var(--warn-border);}
+  .note b,.tip b,.warn b{display:block; margin-bottom:3px;}
+
+  .kw{color:#569cd6;} .str{color:#ce9178;} .cmt{color:#6a9955;} .ann{color:#dcdcaa;} .typ{color:#4ec9b0;}
+
+  footer.pagefoot{
+    margin-top:70px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px;
+  }
+
+  #searchBox{
+    width:100%; padding:8px 12px; margin:12px 20px 6px; width:calc(100% - 40px);
+    border-radius:4px; border:1px solid #3a4257; background:#262c3b; color:#fff; font-size:13px;
+  }
+  #searchBox::placeholder{color:#8f9bb3;}
+
+  @media (max-width:900px){
+    nav.sidebar{transform:translateX(-100%); transition:transform .2s ease; width:270px;}
+    nav.sidebar.open{transform:translateX(0);}
+    main{margin-left:0; padding:24px 18px 100px;}
+    #menuToggle{display:inline-block;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="menuToggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
+  <div class="brand">JavaPoint<span>Complete Java &amp; Spring Boot Notes — Beginner to Full-Stack</span></div>
+</header>
+
+<nav class="sidebar">
+  <input type="text" id="searchBox" placeholder="Filter topics...">
+
+  <div class="grp-title">Getting Started</div>
+  <a href="#intro">Introduction &amp; Roadmap</a>
+  <a href="#setup">Environment Setup</a>
+
+  <div class="grp-title">Java Core</div>
+  <a href="#java-basics">Java Basics &amp; Syntax</a>
+  <a href="#java-oop">OOP Concepts</a>
+  <a href="#java-exceptions">Exception Handling</a>
+  <a href="#java-collections">Collections Framework</a>
+  <a href="#java-generics">Generics</a>
+  <a href="#java-streams">Lambdas, Streams &amp; Functional Interfaces</a>
+  <a href="#java-multithreading">Multithreading &amp; Concurrency</a>
+  <a href="#java-io">File I/O &amp; Serialization</a>
+  <a href="#java-misc">Annotations, Reflection &amp; Java Version Features</a>
+
+  <div class="grp-title">Build Tools &amp; JDBC</div>
+  <a href="#maven">Maven Essentials</a>
+  <a href="#jdbc">JDBC Basics</a>
+
+  <div class="grp-title">Spring Core</div>
+  <a href="#spring-core">IoC, DI &amp; Beans</a>
+  <a href="#spring-annotations">Core Annotations</a>
+
+  <div class="grp-title">Spring Boot</div>
+  <a href="#sb-intro">Spring Boot Introduction</a>
+  <a href="#sb-structure">Project Structure &amp; Starters</a>
+  <a href="#sb-config">Configuration (properties/yml, Profiles)</a>
+
+  <div class="grp-title">Building REST APIs</div>
+  <a href="#rest-basics">REST Controllers &amp; Mappings</a>
+  <a href="#responseentity">ResponseEntity Deep Dive</a>
+  <a href="#request-handling">Request Params, Path Vars, Request Body</a>
+  <a href="#validation">Bean Validation</a>
+  <a href="#exception-handling-sb">Global Exception Handling</a>
+
+  <div class="grp-title">Data Layer</div>
+  <a href="#jpa">Spring Data JPA &amp; Hibernate</a>
+  <a href="#jpa-relationships">Entity Relationships</a>
+  <a href="#transactions">Transactions</a>
+
+  <div class="grp-title">Security</div>
+  <a href="#spring-security">Spring Security &amp; JWT</a>
+
+  <div class="grp-title">Microservices</div>
+  <a href="#feignclient">FeignClient</a>
+  <a href="#kafka">Apache Kafka with Spring Boot</a>
+  <a href="#microservices-extra">Eureka, Config Server, API Gateway</a>
+
+  <div class="grp-title">Quality &amp; Ops</div>
+  <a href="#testing">Testing (JUnit &amp; Mockito)</a>
+  <a href="#actuator">Actuator, Logging &amp; Monitoring</a>
+  <a href="#deployment">Packaging, Docker &amp; Deployment</a>
+
+  <div class="grp-title">Capstone</div>
+  <a href="#fullstack">Full-Stack Project Walkthrough</a>
+</nav>
+
+<main>
+<h1 class="page-title">Java &amp; Spring Boot — Complete Developer Notes</h1>
+<h1 class="page-sub">From Java fundamentals to production-ready Spring Boot microservices — everything you need to build a full-stack backend, in one place.</h1>
+
+<section class="topic" id="intro">
+<h2>1. Introduction &amp; Roadmap</h2>
+<p>This is a complete, self-contained set of notes to take you from <b>zero Java knowledge</b> to being able to design, build, and ship a <b>full-stack Spring Boot backend</b> (with a REST API, database layer, security, messaging via Kafka, and microservice communication via FeignClient). Work through the sections top to bottom — later sections assume you know the earlier ones.</p>
+
+<h3>Suggested Learning Path</h3>
+<ol>
+<li><b>Java Core</b> — syntax, OOP, collections, exceptions, generics, streams, multithreading. This is the foundation everything else sits on.</li>
+<li><b>Build Tools &amp; JDBC</b> — Maven (dependency management) and raw JDBC (so you understand what an ORM is hiding from you).</li>
+<li><b>Spring Core</b> — Inversion of Control and Dependency Injection, the ideas the whole Spring ecosystem is built on.</li>
+<li><b>Spring Boot</b> — auto-configuration, starters, application properties.</li>
+<li><b>REST APIs</b> — controllers, ResponseEntity, validation, exception handling.</li>
+<li><b>Data Layer</b> — Spring Data JPA, Hibernate, entity relationships, transactions.</li>
+<li><b>Security</b> — authentication/authorization, JWT.</li>
+<li><b>Microservices</b> — FeignClient, Kafka, service discovery, config server, API gateway.</li>
+<li><b>Testing &amp; Ops</b> — JUnit, Mockito, Actuator, Docker, deployment.</li>
+<li><b>Capstone</b> — a worked full-stack project tying every concept together.</li>
+</ol>
+
+<div class="tip"><b>How to use this page</b>Every concept below includes a runnable code example and its expected output. Type the examples yourself rather than just reading them — muscle memory matters more than recognition when learning a language.</div>
+</section>
+
+<section class="topic" id="setup">
+<h2>2. Environment Setup</h2>
+<h3>2.1 Install the JDK</h3>
+<p>You need a <b>JDK (Java Development Kit)</b>, not just a JRE, because the JDK includes the compiler (<code>javac</code>). Install JDK 17 or 21 (both are Long-Term-Support releases and are what modern Spring Boot 3.x targets).</p>
+<pre><code>java -version
+javac -version</code></pre>
+<div class="output">java version "21.0.2" 2024-01-16 LTS
+Java(TM) SE Runtime Environment (build 21.0.2+13-LTS-58)
+javac 21.0.2</code></div>
+
+<h3>2.2 IDE</h3>
+<p>Use <b>IntelliJ IDEA</b> (Community edition is free and excellent for Spring Boot) or <b>Eclipse / Spring Tool Suite (STS)</b>. VS Code with the "Extension Pack for Java" also works well.</p>
+
+<h3>2.3 Build Tool</h3>
+<p>Install <b>Maven</b> or use the Maven wrapper (<code>mvnw</code>) that Spring Initializr generates for you — no separate install needed.</p>
+
+<h3>2.4 Spring Initializr</h3>
+<p>The fastest way to bootstrap a Spring Boot project is <a href="https://start.spring.io" target="_blank">start.spring.io</a>. You pick: Project (Maven), Language (Java), Spring Boot version, Group/Artifact (your package name), and Dependencies (e.g. Spring Web, Spring Data JPA, MySQL Driver). It generates a ready-to-run zip.</p>
+
+<h3>2.5 Database</h3>
+<p>Install <b>MySQL</b> or <b>PostgreSQL</b> for real projects, or use the in-memory <b>H2</b> database for learning/testing (zero setup, resets every restart).</p>
+</section>
+<section class="topic" id="java-basics">
+<h2>3. Java Basics &amp; Syntax</h2>
+
+<h3>3.1 Your First Program</h3>
+<div class="filename">HelloWorld.java</div>
+<pre><code>public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}</code></pre>
+<div class="output">Hello, World!</div>
+<p>Every Java application starts execution from <code>public static void main(String[] args)</code>. The filename must match the public class name exactly. Compile with <code>javac HelloWorld.java</code> (produces <code>HelloWorld.class</code> bytecode) and run with <code>java HelloWorld</code> (JVM interprets/JIT-compiles the bytecode).</p>
+
+<h3>3.2 Variables &amp; Data Types</h3>
+<p>Java is <b>statically typed</b> — every variable's type is fixed at compile time. There are 8 primitive types and everything else is a reference type (object).</p>
+<table>
+<tr><th>Type</th><th>Size</th><th>Default</th><th>Example</th></tr>
+<tr><td>byte</td><td>8-bit</td><td>0</td><td><code>byte b = 100;</code></td></tr>
+<tr><td>short</td><td>16-bit</td><td>0</td><td><code>short s = 30000;</code></td></tr>
+<tr><td>int</td><td>32-bit</td><td>0</td><td><code>int i = 42;</code></td></tr>
+<tr><td>long</td><td>64-bit</td><td>0L</td><td><code>long l = 123456789L;</code></td></tr>
+<tr><td>float</td><td>32-bit</td><td>0.0f</td><td><code>float f = 3.14f;</code></td></tr>
+<tr><td>double</td><td>64-bit</td><td>0.0d</td><td><code>double d = 3.14159;</code></td></tr>
+<tr><td>char</td><td>16-bit</td><td>'\u0000'</td><td><code>char c = 'A';</code></td></tr>
+<tr><td>boolean</td><td>1-bit (JVM dependent)</td><td>false</td><td><code>boolean flag = true;</code></td></tr>
+</table>
+
+<pre><code>public class Variables {
+    public static void main(String[] args) {
+        int age = 25;
+        double salary = 55000.50;
+        char grade = 'A';
+        boolean isEmployed = true;
+        String name = "Priya";   // reference type, not primitive
+
+        System.out.println(name + " is " + age + " years old, grade " + grade + ", salary " + salary + ", employed=" + isEmployed);
+    }
+}</code></pre>
+<div class="output">Priya is 25 years old, grade A, salary 55000.5, employed=true</div>
+
+<div class="note"><b>Note</b>Java automatically widens smaller types to bigger ones (<code>int</code> → <code>long</code> → <code>float</code> → <code>double</code>) but narrowing (e.g. <code>double</code> → <code>int</code>) requires an explicit cast: <code>int x = (int) 9.7;</code> → <code>x = 9</code>.</div>
+
+<h3>3.3 Operators</h3>
+<table>
+<tr><th>Category</th><th>Operators</th></tr>
+<tr><td>Arithmetic</td><td><code>+  -  *  /  %</code></td></tr>
+<tr><td>Relational</td><td><code>==  !=  &gt;  &lt;  &gt;=  &lt;=</code></td></tr>
+<tr><td>Logical</td><td><code>&amp;&amp;  ||  !</code></td></tr>
+<tr><td>Bitwise</td><td><code>&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;  &gt;&gt;&gt;</code></td></tr>
+<tr><td>Assignment</td><td><code>=  +=  -=  *=  /=  %=</code></td></tr>
+<tr><td>Ternary</td><td><code>condition ? valueIfTrue : valueIfFalse</code></td></tr>
+</table>
+<pre><code>int a = 10, b = 3;
+System.out.println(a / b);         // integer division
+System.out.println(a % b);         // remainder
+System.out.println((double) a / b);// true division
+String result = (a &gt; b) ? "a is bigger" : "b is bigger";
+System.out.println(result);</code></pre>
+<div class="output">3
+1
+3.3333333333333335
+a is bigger</div>
+
+<h3>3.4 Control Flow</h3>
+<pre><code>// if / else if / else
+int marks = 72;
+if (marks &gt;= 90) System.out.println("Grade A");
+else if (marks &gt;= 60) System.out.println("Grade B");
+else System.out.println("Grade C");
+
+// switch (classic and modern "arrow" form, Java 14+)
+int day = 3;
+String dayName = switch (day) {
+    case 1 -&gt; "Monday";
+    case 2 -&gt; "Tuesday";
+    case 3 -&gt; "Wednesday";
+    default -&gt; "Unknown";
+};
+System.out.println(dayName);
+
+// loops
+for (int i = 1; i &lt;= 3; i++) System.out.println("for: " + i);
+
+int i = 0;
+while (i &lt; 3) { System.out.println("while: " + i); i++; }
+
+int j = 0;
+do { System.out.println("do-while: " + j); j++; } while (j &lt; 3);
+
+// enhanced for (for-each)
+int[] nums = {10, 20, 30};
+for (int n : nums) System.out.println("value: " + n);</code></pre>
+<div class="output">Grade B
+Wednesday
+for: 1
+for: 2
+for: 3
+while: 0
+while: 1
+while: 2
+do-while: 0
+do-while: 1
+do-while: 2
+value: 10
+value: 20
+value: 30</div>
+
+<h3>3.5 Arrays</h3>
+<pre><code>int[] scores = new int[5];          // fixed-size, all zeros initially
+scores[0] = 90;
+scores[1] = 85;
+
+int[] literal = {1, 2, 3, 4, 5};
+int[][] matrix = { {1,2}, {3,4} };  // 2D array
+
+System.out.println(scores[0]);
+System.out.println(literal.length);
+System.out.println(matrix[1][0]);   // row 1, col 0 -&gt; 3
+
+for (int[] row : matrix) {
+    for (int val : row) System.out.print(val + " ");
+    System.out.println();
+}</code></pre>
+<div class="output">90
+5
+3
+1 2
+3 4</div>
+
+<h3>3.6 Methods</h3>
+<pre><code>public class MathUtils {
+    // static method - belongs to the class, not an instance
+    static int add(int a, int b) {
+        return a + b;
+    }
+
+    // method overloading - same name, different parameter list
+    static double add(double a, double b) {
+        return a + b;
+    }
+
+    // varargs - variable number of arguments
+    static int sum(int... nums) {
+        int total = 0;
+        for (int n : nums) total += n;
+        return total;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(2, 3));
+        System.out.println(add(2.5, 3.1));
+        System.out.println(sum(1, 2, 3, 4, 5));
+    }
+}</code></pre>
+<div class="output">5
+5.6
+15</div>
+
+<h3>3.7 Strings</h3>
+<p><code>String</code> objects are <b>immutable</b> — every "modification" creates a new String object. For heavy string building inside loops, use <code>StringBuilder</code> instead (mutable, much faster).</p>
+<pre><code>String s = "Hello";
+String s2 = s.concat(" World");     // s itself is unchanged
+System.out.println(s);
+System.out.println(s2);
+System.out.println(s2.length());
+System.out.println(s2.toUpperCase());
+System.out.println(s2.substring(6));
+System.out.println(s2.replace("World", "Java"));
+System.out.println(s2.contains("World"));
+System.out.println(String.join(", ", "a", "b", "c"));
+
+StringBuilder sb = new StringBuilder();
+for (int i = 1; i &lt;= 3; i++) sb.append(i).append("-");
+System.out.println(sb.toString());</code></pre>
+<div class="output">Hello
+Hello World
+11
+HELLO WORLD
+World
+Hello Java
+true
+a, b, c
+1-2-3-</div>
+
+<div class="warn"><b>Common pitfall</b>Never compare Strings with <code>==</code> for content equality — that compares object references. Always use <code>.equals()</code>. (<code>==</code> may accidentally "work" for string literals due to the string pool, but breaks for strings built at runtime.)</div>
+</section>
+<section class="topic" id="java-oop">
+<h2>4. Object-Oriented Programming (OOP)</h2>
+<p>Java's four pillars: <b>Encapsulation, Inheritance, Polymorphism, Abstraction.</b> Spring's entire design (beans, interfaces, proxies) leans on these, so master them here.</p>
+
+<h3>4.1 Classes &amp; Objects</h3>
+<div class="filename">Car.java</div>
+<pre><code>public class Car {
+    // fields (state)
+    private String model;
+    private int speed;
+
+    // constructor
+    public Car(String model) {
+        this.model = model;
+        this.speed = 0;
+    }
+
+    // methods (behavior)
+    public void accelerate(int by) {
+        speed += by;
+    }
+
+    public String getModel() { return model; }
+    public int getSpeed() { return speed; }
+
+    public static void main(String[] args) {
+        Car car = new Car("Tesla Model 3");
+        car.accelerate(50);
+        car.accelerate(30);
+        System.out.println(car.getModel() + " is going " + car.getSpeed() + " km/h");
+    }
+}</code></pre>
+<div class="output">Tesla Model 3 is going 80 km/h</div>
+
+<h3>4.2 Encapsulation</h3>
+<p>Keep fields <code>private</code> and expose controlled access via public getters/setters. This lets you validate input and change internal representation without breaking callers.</p>
+<pre><code>public class BankAccount {
+    private double balance;
+
+    public void deposit(double amount) {
+        if (amount &lt;= 0) throw new IllegalArgumentException("Deposit must be positive");
+        balance += amount;
+    }
+
+    public double getBalance() { return balance; }
+}</code></pre>
+
+<h3>4.3 Constructors, `this`, Overloading</h3>
+<pre><code>public class Point {
+    int x, y;
+    Point() { this(0, 0); }               // constructor chaining
+    Point(int x, int y) { this.x = x; this.y = y; }
+    public String toString() { return "(" + x + "," + y + ")"; }
+
+    public static void main(String[] args) {
+        System.out.println(new Point());
+        System.out.println(new Point(3, 4));
+    }
+}</code></pre>
+<div class="output">(0,0)
+(3,4)</div>
+
+<h3>4.4 Inheritance</h3>
+<pre><code>class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+    void makeSound() { System.out.println(name + " makes a sound"); }
+}
+
+class Dog extends Animal {
+    Dog(String name) { super(name); }     // call parent constructor
+
+    @Override
+    void makeSound() { System.out.println(name + " barks"); }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        Animal a = new Dog("Rex");   // upcasting
+        a.makeSound();               // runtime polymorphism resolves to Dog's version
+    }
+}</code></pre>
+<div class="output">Rex barks</div>
+
+<h3>4.5 Polymorphism</h3>
+<p><b>Compile-time (static) polymorphism</b> = method overloading (same name, different signature, resolved at compile time).<br>
+<b>Runtime (dynamic) polymorphism</b> = method overriding (subclass replaces parent behavior, resolved at runtime via the actual object type — this is what powers Spring's dependency injection: you code against an interface, Spring hands you a concrete implementation at runtime).</p>
+
+<h3>4.6 Abstraction — Abstract Classes vs Interfaces</h3>
+<pre><code>abstract class Shape {
+    abstract double area();                 // no body - subclass must implement
+    void describe() {                       // concrete method, shared by all subclasses
+        System.out.println("Area = " + area());
+    }
+}
+
+class Circle extends Shape {
+    double radius;
+    Circle(double radius) { this.radius = radius; }
+    double area() { return Math.PI * radius * radius; }
+}
+
+interface Drawable {
+    void draw();                            // implicitly public abstract
+    default void info() {                   // default method (Java 8+)
+        System.out.println("This is a drawable shape");
+    }
+}
+
+class Square extends Shape implements Drawable {
+    double side;
+    Square(double side) { this.side = side; }
+    double area() { return side * side; }
+    public void draw() { System.out.println("Drawing a square"); }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        new Circle(2).describe();
+        Square sq = new Square(4);
+        sq.describe();
+        sq.draw();
+        sq.info();
+    }
+}</code></pre>
+<div class="output">Area = 12.566370614359172
+Area = 16.0
+Drawing a square
+This is a drawable shape</div>
+
+<table>
+<tr><th>Abstract Class</th><th>Interface</th></tr>
+<tr><td>Can have constructors, instance fields, mixed abstract/concrete methods</td><td>No instance state (only constants); methods are abstract, default, static, or private (Java 9+)</td></tr>
+<tr><td>A class can extend only <b>one</b> abstract class</td><td>A class can implement <b>multiple</b> interfaces</td></tr>
+<tr><td>Use when classes share a common base implementation</td><td>Use to define a contract/capability (this is what Spring uses for dependency injection — e.g. <code>UserRepository</code> interface)</td></tr>
+</table>
+
+<h3>4.7 Access Modifiers</h3>
+<table>
+<tr><th>Modifier</th><th>Same class</th><th>Same package</th><th>Subclass (diff package)</th><th>Everywhere</th></tr>
+<tr><td>private</td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+<tr><td>default (no modifier)</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+<tr><td>protected</td><td>✔</td><td>✔</td><td>✔</td><td>✘</td></tr>
+<tr><td>public</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+</table>
+
+<h3>4.8 `static` vs instance members</h3>
+<pre><code>class Counter {
+    static int totalCount = 0;   // shared across ALL instances
+    int id;                      // unique per instance
+
+    Counter() {
+        totalCount++;
+        id = totalCount;
+    }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        Counter c1 = new Counter();
+        Counter c2 = new Counter();
+        Counter c3 = new Counter();
+        System.out.println("c3 id = " + c3.id);
+        System.out.println("total created = " + Counter.totalCount);
+    }
+}</code></pre>
+<div class="output">c3 id = 3
+total created = 3</div>
+
+<h3>4.9 `equals()`, `hashCode()`, and `toString()`</h3>
+<p>Override these on your model classes — Spring, JPA, and collections (HashSet/HashMap) all rely on correct implementations.</p>
+<pre><code>import java.util.Objects;
+
+class Employee {
+    String id;
+    String name;
+    Employee(String id, String name) { this.id = id; this.name = name; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Employee)) return false;
+        Employee e = (Employee) o;
+        return id.equals(e.id);
+    }
+
+    @Override
+    public int hashCode() { return Objects.hash(id); }
+
+    @Override
+    public String toString() { return "Employee{id=" + id + ", name=" + name + "}"; }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        Employee e1 = new Employee("E1", "Asha");
+        Employee e2 = new Employee("E1", "Asha");
+        System.out.println(e1.equals(e2));   // true - same id
+        System.out.println(e1 == e2);        // false - different objects
+        System.out.println(e1);
+    }
+}</code></pre>
+<div class="output">true
+false
+Employee{id=E1, name=Asha}</div>
+
+<h3>4.10 Records (Java 16+) — modern immutable data carriers</h3>
+<p>A record auto-generates the constructor, getters, <code>equals()</code>, <code>hashCode()</code>, and <code>toString()</code>. Great fit for DTOs in a REST API.</p>
+<pre><code>public record Point(int x, int y) {}
+
+public class Test {
+    public static void main(String[] args) {
+        Point p = new Point(3, 4);
+        System.out.println(p.x() + ", " + p.y());
+        System.out.println(p);
+    }
+}</code></pre>
+<div class="output">3, 4
+Point[x=3, y=4]</div>
+</section>
+<section class="topic" id="java-exceptions">
+<h2>5. Exception Handling</h2>
+
+<h3>5.1 Exception Hierarchy</h3>
+<pre><code>Throwable
+ ├── Error                     (JVM-level problems, don't catch: OutOfMemoryError, StackOverflowError)
+ └── Exception
+      ├── Checked Exceptions   (must be declared/caught: IOException, SQLException)
+      └── RuntimeException     (unchecked: NullPointerException, ArithmeticException,
+                                 IllegalArgumentException, IndexOutOfBoundsException)</code></pre>
+<p><b>Checked exceptions</b> are checked by the compiler at compile time — you must either catch them or declare <code>throws</code>. <b>Unchecked exceptions</b> (RuntimeException and its subclasses) are not checked — the compiler doesn't force you to handle them, which is why they're used for programming errors and precondition violations.</p>
+
+<h3>5.2 try / catch / finally</h3>
+<pre><code>public class Test {
+    public static void main(String[] args) {
+        try {
+            int result = 10 / 0;
+        } catch (ArithmeticException e) {
+            System.out.println("Caught: " + e.getMessage());
+        } finally {
+            System.out.println("Finally always runs");
+        }
+        System.out.println("Program continues");
+    }
+}</code></pre>
+<div class="output">Caught: / by zero
+Finally always runs
+Program continues</div>
+
+<h3>5.3 Multi-catch &amp; try-with-resources</h3>
+<pre><code>import java.io.*;
+
+public class Test {
+    public static void main(String[] args) {
+        try {
+            String[] arr = new String[2];
+            System.out.println(arr[5]);
+        } catch (ArrayIndexOutOfBoundsException | NullPointerException e) {
+            System.out.println("Caught: " + e.getClass().getSimpleName());
+        }
+
+        // try-with-resources: resource is auto-closed (must implement AutoCloseable)
+        try (BufferedReader br = new BufferedReader(new StringReader("hello\nworld"))) {
+            String line;
+            while ((line = br.readLine()) != null) System.out.println(line);
+        } catch (IOException e) {
+            System.out.println("IO error: " + e.getMessage());
+        }
+    }
+}</code></pre>
+<div class="output">Caught: ArrayIndexOutOfBoundsException
+hello
+world</div>
+
+<h3>5.4 Custom Exceptions</h3>
+<p>Real projects (especially REST APIs) define their own exceptions to represent business-rule failures clearly — this is exactly what you'll do with <code>@ControllerAdvice</code> later.</p>
+<pre><code>class InsufficientBalanceException extends RuntimeException {
+    public InsufficientBalanceException(String message) {
+        super(message);
+    }
+}
+
+class Account {
+    double balance = 100;
+    void withdraw(double amount) {
+        if (amount &gt; balance) {
+            throw new InsufficientBalanceException("Cannot withdraw " + amount + ", balance is " + balance);
+        }
+        balance -= amount;
+    }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        Account acc = new Account();
+        try {
+            acc.withdraw(500);
+        } catch (InsufficientBalanceException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}</code></pre>
+<div class="output">Error: Cannot withdraw 500.0, balance is 100.0</div>
+
+<h3>5.5 `throw` vs `throws`</h3>
+<ul>
+<li><code>throw</code> — actually raises an exception instance: <code>throw new IOException("failed");</code></li>
+<li><code>throws</code> — declares, in a method signature, that this method might propagate a checked exception: <code>void readFile() throws IOException { ... }</code></li>
+</ul>
+
+<div class="tip"><b>Best practice</b>Never catch <code>Exception</code> or <code>Throwable</code> broadly and swallow it silently. Catch the specific exception you expect, log it, and either recover or rethrow a more meaningful exception.</div>
+</section>
+<section class="topic" id="java-collections">
+<h2>6. Collections Framework</h2>
+<p>The Java Collections Framework is used everywhere in Spring (repository results, request/response payloads, caches). Know when to use each type.</p>
+
+<h3>6.1 Overview</h3>
+<table>
+<tr><th>Interface</th><th>Implementation</th><th>Ordered?</th><th>Duplicates?</th><th>Notes</th></tr>
+<tr><td>List</td><td>ArrayList</td><td>Yes (insertion)</td><td>Yes</td><td>Fast random access (array-backed)</td></tr>
+<tr><td>List</td><td>LinkedList</td><td>Yes (insertion)</td><td>Yes</td><td>Fast insert/delete at ends; also implements Deque</td></tr>
+<tr><td>Set</td><td>HashSet</td><td>No</td><td>No</td><td>O(1) average add/contains, uses hashCode/equals</td></tr>
+<tr><td>Set</td><td>LinkedHashSet</td><td>Yes (insertion)</td><td>No</td><td>HashSet + predictable iteration order</td></tr>
+<tr><td>Set</td><td>TreeSet</td><td>Yes (sorted)</td><td>No</td><td>Sorted via Comparable/Comparator, backed by a red-black tree</td></tr>
+<tr><td>Map</td><td>HashMap</td><td>No</td><td>Unique keys</td><td>O(1) average get/put</td></tr>
+<tr><td>Map</td><td>LinkedHashMap</td><td>Yes (insertion)</td><td>Unique keys</td><td>Predictable iteration order</td></tr>
+<tr><td>Map</td><td>TreeMap</td><td>Yes (sorted by key)</td><td>Unique keys</td><td>Sorted map</td></tr>
+<tr><td>Queue</td><td>ArrayDeque, PriorityQueue</td><td>-</td><td>Yes</td><td>FIFO / priority-ordered</td></tr>
+</table>
+
+<h3>6.2 List</h3>
+<pre><code>import java.util.*;
+
+public class Test {
+    public static void main(String[] args) {
+        List&lt;String&gt; fruits = new ArrayList&lt;&gt;();
+        fruits.add("Apple");
+        fruits.add("Banana");
+        fruits.add("Cherry");
+        fruits.add(1, "Mango");        // insert at index 1
+
+        System.out.println(fruits);
+        System.out.println(fruits.get(2));
+        fruits.remove("Banana");
+        System.out.println(fruits);
+        System.out.println(fruits.contains("Cherry"));
+        Collections.sort(fruits);
+        System.out.println(fruits);
+
+        for (String f : fruits) System.out.println("- " + f);
+    }
+}</code></pre>
+<div class="output">[Apple, Mango, Banana, Cherry]
+Banana
+[Apple, Mango, Cherry]
+true
+[Apple, Cherry, Mango]
+- Apple
+- Cherry
+- Mango</div>
+
+<h3>6.3 Set</h3>
+<pre><code>import java.util.*;
+
+public class Test {
+    public static void main(String[] args) {
+        Set&lt;Integer&gt; ids = new HashSet&lt;&gt;();
+        ids.add(101);
+        ids.add(102);
+        ids.add(101);          // duplicate, ignored
+        System.out.println(ids);
+        System.out.println(ids.size());
+
+        Set&lt;Integer&gt; sorted = new TreeSet&lt;&gt;(ids);
+        sorted.add(50);
+        System.out.println(sorted);   // always sorted: [50, 101, 102]
+    }
+}</code></pre>
+<div class="output">[101, 102]
+2
+[50, 101, 102]</div>
+
+<h3>6.4 Map</h3>
+<pre><code>import java.util.*;
+
+public class Test {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; ageMap = new HashMap&lt;&gt;();
+        ageMap.put("Asha", 28);
+        ageMap.put("Ravi", 34);
+        ageMap.put("Asha", 29);   // overwrites
+
+        System.out.println(ageMap.get("Asha"));
+        System.out.println(ageMap.getOrDefault("Unknown", -1));
+        System.out.println(ageMap.containsKey("Ravi"));
+
+        for (Map.Entry&lt;String, Integer&gt; entry : ageMap.entrySet()) {
+            System.out.println(entry.getKey() + " -&gt; " + entry.getValue());
+        }
+
+        ageMap.forEach((k, v) -&gt; System.out.println(k + " is " + v + " years old"));
+        ageMap.computeIfAbsent("New", k -&gt; 0);
+        System.out.println(ageMap);
+    }
+}</code></pre>
+<div class="output">29
+-1
+true
+Asha -> 29
+Ravi -> 34
+Asha is 29 years old
+Ravi is 34 years old
+{Asha=29, Ravi=34, New=0}</div>
+
+<h3>6.5 Sorting with Comparable &amp; Comparator</h3>
+<pre><code>import java.util.*;
+
+class Person implements Comparable&lt;Person&gt; {
+    String name; int age;
+    Person(String name, int age) { this.name = name; this.age = age; }
+    public int compareTo(Person other) { return this.age - other.age; }  // natural order = by age
+    public String toString() { return name + "(" + age + ")"; }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        List&lt;Person&gt; people = new ArrayList&lt;&gt;(List.of(
+            new Person("Ravi", 34), new Person("Asha", 28), new Person("Kiran", 41)
+        ));
+
+        Collections.sort(people);                                   // uses compareTo -&gt; by age
+        System.out.println(people);
+
+        people.sort(Comparator.comparing(p -&gt; p.name));              // custom: by name
+        System.out.println(people);
+
+        people.sort(Comparator.comparingInt((Person p) -&gt; p.age).reversed());
+        System.out.println(people);
+    }
+}</code></pre>
+<div class="output">[Asha(28), Ravi(34), Kiran(41)]
+[Asha(28), Kiran(41), Ravi(34)]
+[Kiran(41), Ravi(34), Asha(28)]</div>
+
+<h3>6.6 Iterator &amp; Fail-Fast Behavior</h3>
+<pre><code>import java.util.*;
+
+public class Test {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; nums = new ArrayList&lt;&gt;(List.of(1, 2, 3, 4, 5));
+        Iterator&lt;Integer&gt; it = nums.iterator();
+        while (it.hasNext()) {
+            int n = it.next();
+            if (n % 2 == 0) it.remove();   // safe removal during iteration
+        }
+        System.out.println(nums);
+        // nums.add(10) while iterating with a for-each would throw ConcurrentModificationException
+    }
+}</code></pre>
+<div class="output">[1, 3, 5]</div>
+</section>
+<section class="topic" id="java-generics">
+<h2>7. Generics</h2>
+<p>Generics give you compile-time type safety and eliminate casts. Spring Data JPA's <code>JpaRepository&lt;Entity, ID&gt;</code> and <code>ResponseEntity&lt;T&gt;</code> are both generic types — understanding generics is essential to reading their APIs.</p>
+
+<h3>7.1 Generic Classes</h3>
+<pre><code>class Box&lt;T&gt; {
+    private T content;
+    public void set(T content) { this.content = content; }
+    public T get() { return content; }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        Box&lt;String&gt; stringBox = new Box&lt;&gt;();
+        stringBox.set("Hello");
+        System.out.println(stringBox.get());
+
+        Box&lt;Integer&gt; intBox = new Box&lt;&gt;();
+        intBox.set(42);
+        System.out.println(intBox.get());
+    }
+}</code></pre>
+<div class="output">Hello
+42</div>
+
+<h3>7.2 Generic Methods</h3>
+<pre><code>public class Test {
+    static &lt;T&gt; void printArray(T[] arr) {
+        for (T item : arr) System.out.print(item + " ");
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        Integer[] nums = {1, 2, 3};
+        String[] words = {"a", "b", "c"};
+        printArray(nums);
+        printArray(words);
+    }
+}</code></pre>
+<div class="output">1 2 3
+a b c</div>
+
+<h3>7.3 Bounded Type Parameters &amp; Wildcards</h3>
+<pre><code>import java.util.*;
+
+public class Test {
+    // T must be a Number or subclass
+    static &lt;T extends Number&gt; double sumAll(List&lt;T&gt; list) {
+        double total = 0;
+        for (T item : list) total += item.doubleValue();
+        return total;
+    }
+
+    // wildcard: accepts a list of any subtype of Number, read-only
+    static void printAll(List&lt;? extends Number&gt; list) {
+        for (Number n : list) System.out.print(n + " ");
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(sumAll(List.of(1, 2, 3)));
+        System.out.println(sumAll(List.of(1.5, 2.5)));
+        printAll(List.of(1, 2, 3));
+    }
+}</code></pre>
+<div class="output">6.0
+4.0
+1 2 3</div>
+
+<div class="note"><b>Type erasure</b>Java generics are compile-time only — the compiler erases type parameters to <code>Object</code> (or the bound) in the bytecode. This is why you can't do <code>new T()</code> or check <code>instanceof List&lt;String&gt;</code> at runtime.</div>
+</section>
+<section class="topic" id="java-streams">
+<h2>8. Lambdas, Functional Interfaces &amp; Streams</h2>
+<p>Modern Java (and Spring) code leans heavily on functional style. This is one of the most important sections — Spring Boot controllers, repositories and service layers are written this way daily.</p>
+
+<h3>8.1 Functional Interfaces</h3>
+<p>An interface with exactly one abstract method (marked optionally with <code>@FunctionalInterface</code>) can be implemented with a <b>lambda expression</b>.</p>
+<table>
+<tr><th>Interface</th><th>Method</th><th>Purpose</th></tr>
+<tr><td>Runnable</td><td>void run()</td><td>No input, no output</td></tr>
+<tr><td>Supplier&lt;T&gt;</td><td>T get()</td><td>No input, produces a value</td></tr>
+<tr><td>Consumer&lt;T&gt;</td><td>void accept(T t)</td><td>Takes input, no output</td></tr>
+<tr><td>Function&lt;T,R&gt;</td><td>R apply(T t)</td><td>Transforms T into R</td></tr>
+<tr><td>Predicate&lt;T&gt;</td><td>boolean test(T t)</td><td>Tests a condition</td></tr>
+<tr><td>BiFunction&lt;T,U,R&gt;</td><td>R apply(T t, U u)</td><td>Two inputs, one output</td></tr>
+</table>
+
+<pre><code>import java.util.function.*;
+
+public class Test {
+    public static void main(String[] args) {
+        Supplier&lt;String&gt; greet = () -&gt; "Hello!";
+        Consumer&lt;String&gt; print = s -&gt; System.out.println("Consumed: " + s);
+        Function&lt;Integer, Integer&gt; square = x -&gt; x * x;
+        Predicate&lt;Integer&gt; isEven = x -&gt; x % 2 == 0;
+        BiFunction&lt;Integer, Integer, Integer&gt; add = (a, b) -&gt; a + b;
+
+        System.out.println(greet.get());
+        print.accept("data");
+        System.out.println(square.apply(5));
+        System.out.println(isEven.test(4));
+        System.out.println(add.apply(3, 7));
+    }
+}</code></pre>
+<div class="output">Hello!
+Consumed: data
+25
+true
+10</div>
+
+<h3>8.2 Method References</h3>
+<pre><code>import java.util.*;
+import java.util.function.*;
+
+public class Test {
+    public static void main(String[] args) {
+        List&lt;String&gt; names = List.of("Ravi", "asha", "Kiran");
+        names.forEach(System.out::println);        // instance method reference
+
+        Function&lt;String, Integer&gt; len = String::length;   // unbound instance method
+        System.out.println(len.apply("Hello"));
+
+        Supplier&lt;ArrayList&lt;String&gt;&gt; supplier = ArrayList::new;  // constructor reference
+        System.out.println(supplier.get());
+    }
+}</code></pre>
+<div class="output">Ravi
+asha
+Kiran
+5
+[]</div>
+
+<h3>8.3 The Stream API</h3>
+<p>A Stream is a pipeline over a data source: <b>source → intermediate operations (lazy) → terminal operation (triggers execution)</b>.</p>
+<pre><code>import java.util.*;
+import java.util.stream.*;
+
+public class Test {
+    public static void main(String[] args) {
+        List&lt;String&gt; names = List.of("Ravi", "Asha", "Kiran", "Amit", "Bhavna");
+
+        List&lt;String&gt; result = names.stream()
+            .filter(n -&gt; n.length() &gt; 4)      // intermediate
+            .map(String::toUpperCase)         // intermediate
+            .sorted()                         // intermediate
+            .collect(Collectors.toList());    // terminal
+
+        System.out.println(result);
+
+        long count = names.stream().filter(n -&gt; n.startsWith("A")).count();
+        System.out.println("Names starting with A: " + count);
+
+        Optional&lt;String&gt; longest = names.stream().max(Comparator.comparingInt(String::length));
+        System.out.println("Longest: " + longest.get());
+
+        int totalChars = names.stream().mapToInt(String::length).sum();
+        System.out.println("Total chars: " + totalChars);
+
+        Map&lt;Integer, List&lt;String&gt;&gt; byLength = names.stream()
+            .collect(Collectors.groupingBy(String::length));
+        System.out.println(byLength);
+    }
+}</code></pre>
+<div class="output">[ASHA, BHAVNA, KIRAN]
+Names starting with A: 2
+Longest: Bhavna
+Total chars: 26
+{4=[Ravi, Asha, Amit], 5=[Kiran], 6=[Bhavna]}</div>
+
+<h3>8.4 Common Stream Operations Reference</h3>
+<table>
+<tr><th>Operation</th><th>Type</th><th>Purpose</th></tr>
+<tr><td>filter(Predicate)</td><td>Intermediate</td><td>Keep elements matching a condition</td></tr>
+<tr><td>map(Function)</td><td>Intermediate</td><td>Transform each element</td></tr>
+<tr><td>sorted() / sorted(Comparator)</td><td>Intermediate</td><td>Sort elements</td></tr>
+<tr><td>distinct()</td><td>Intermediate</td><td>Remove duplicates</td></tr>
+<tr><td>limit(n) / skip(n)</td><td>Intermediate</td><td>Pagination-style slicing</td></tr>
+<tr><td>collect(Collectors.x)</td><td>Terminal</td><td>Gather into List/Set/Map/String</td></tr>
+<tr><td>forEach(Consumer)</td><td>Terminal</td><td>Side-effect action per element</td></tr>
+<tr><td>reduce(...)</td><td>Terminal</td><td>Fold into a single value</td></tr>
+<tr><td>anyMatch / allMatch / noneMatch</td><td>Terminal</td><td>Boolean tests</td></tr>
+<tr><td>findFirst() / findAny()</td><td>Terminal</td><td>Returns Optional&lt;T&gt;</td></tr>
+</table>
+
+<pre><code>import java.util.*;
+import java.util.stream.*;
+
+public class Test {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; nums = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+        int sumOfSquaresOfEven = nums.stream()
+            .filter(n -&gt; n % 2 == 0)
+            .map(n -&gt; n * n)
+            .reduce(0, Integer::sum);
+        System.out.println("Sum of squares of evens: " + sumOfSquaresOfEven);
+
+        boolean anyOver8 = nums.stream().anyMatch(n -&gt; n &gt; 8);
+        System.out.println("Any over 8? " + anyOver8);
+
+        String joined = nums.stream().map(String::valueOf).collect(Collectors.joining(", ", "[", "]"));
+        System.out.println(joined);
+    }
+}</code></pre>
+<div class="output">Sum of squares of evens: 220
+Any over 8? true
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</div>
+
+<h3>8.5 Optional</h3>
+<p><code>Optional&lt;T&gt;</code> represents "a value that might be absent" and forces you to handle the absence explicitly instead of risking a <code>NullPointerException</code>. Spring Data JPA's <code>findById()</code> returns <code>Optional&lt;Entity&gt;</code> for exactly this reason.</p>
+<pre><code>import java.util.*;
+
+public class Test {
+    public static void main(String[] args) {
+        Optional&lt;String&gt; present = Optional.of("value");
+        Optional&lt;String&gt; empty = Optional.empty();
+
+        System.out.println(present.isPresent());
+        System.out.println(empty.orElse("default"));
+        System.out.println(present.map(String::toUpperCase).get());
+
+        empty.ifPresentOrElse(
+            v -&gt; System.out.println("Got: " + v),
+            () -&gt; System.out.println("Nothing here")
+        );
+
+        // The pattern you'll use constantly in Spring services:
+        // return userRepository.findById(id)
+        //     .orElseThrow(() -&gt; new UserNotFoundException(id));
+    }
+}</code></pre>
+<div class="output">true
+default
+VALUE
+Nothing here</div>
+</section>
+<section class="topic" id="java-multithreading">
+<h2>9. Multithreading &amp; Concurrency</h2>
+<p>A Spring Boot web server handles each HTTP request on its own thread from a thread pool — understanding threading is essential for reasoning about shared state, and directly relevant when you use <code>@Async</code>, thread pools, or Kafka consumers.</p>
+
+<h3>9.1 Creating Threads</h3>
+<pre><code>class MyTask extends Thread {
+    public void run() {
+        System.out.println(Thread.currentThread().getName() + " running");
+    }
+}
+
+public class Test {
+    public static void main(String[] args) throws InterruptedException {
+        // Option 1: extend Thread
+        MyTask t1 = new MyTask();
+        t1.start();
+
+        // Option 2 (preferred): implement Runnable
+        Runnable task = () -&gt; System.out.println(Thread.currentThread().getName() + " doing work");
+        Thread t2 = new Thread(task);
+        t2.start();
+
+        t1.join();
+        t2.join();
+        System.out.println("Main thread done");
+    }
+}</code></pre>
+<div class="output">Thread-0 running
+Thread-1 doing work
+Main thread done</div>
+
+<h3>9.2 The ExecutorService (preferred over raw Threads)</h3>
+<pre><code>import java.util.concurrent.*;
+
+public class Test {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+
+        for (int i = 1; i &lt;= 5; i++) {
+            int taskId = i;
+            executor.submit(() -&gt; System.out.println("Task " + taskId + " on " + Thread.currentThread().getName()));
+        }
+
+        Future&lt;Integer&gt; future = executor.submit(() -&gt; 10 * 10);
+        System.out.println("Result: " + future.get());   // blocks until complete
+
+        executor.shutdown();
+    }
+}</code></pre>
+<div class="output">Task 1 on pool-1-thread-1
+Task 2 on pool-1-thread-2
+Task 3 on pool-1-thread-3
+Task 4 on pool-1-thread-1
+Task 5 on pool-1-thread-2
+Result: 100</div>
+
+<h3>9.3 Synchronization</h3>
+<p>When multiple threads mutate shared state, use <code>synchronized</code> or higher-level concurrency utilities to avoid race conditions.</p>
+<pre><code>class Counter {
+    private int count = 0;
+    public synchronized void increment() { count++; }
+    public int getCount() { return count; }
+}
+
+public class Test {
+    public static void main(String[] args) throws InterruptedException {
+        Counter counter = new Counter();
+        Runnable task = () -&gt; { for (int i = 0; i &lt; 1000; i++) counter.increment(); };
+
+        Thread t1 = new Thread(task);
+        Thread t2 = new Thread(task);
+        t1.start(); t2.start();
+        t1.join(); t2.join();
+
+        System.out.println("Final count: " + counter.getCount());   // always 2000 with sync
+    }
+}</code></pre>
+<div class="output">Final count: 2000</div>
+
+<h3>9.4 java.util.concurrent Essentials</h3>
+<table>
+<tr><th>Class</th><th>Purpose</th></tr>
+<tr><td>AtomicInteger / AtomicLong</td><td>Lock-free thread-safe counters</td></tr>
+<tr><td>ConcurrentHashMap</td><td>Thread-safe map, no full-map locking</td></tr>
+<tr><td>CountDownLatch</td><td>Wait for N threads to finish before proceeding</td></tr>
+<tr><td>CompletableFuture</td><td>Composable async pipelines (what Spring's reactive/async code often uses under the hood)</td></tr>
+</table>
+<pre><code>import java.util.concurrent.*;
+
+public class Test {
+    public static void main(String[] args) throws Exception {
+        CompletableFuture&lt;Integer&gt; future = CompletableFuture
+            .supplyAsync(() -&gt; 5 + 5)
+            .thenApply(result -&gt; result * 2)
+            .thenApply(result -&gt; result + 1);
+
+        System.out.println(future.get());
+    }
+}</code></pre>
+<div class="output">21</div>
+
+<div class="note"><b>Where this shows up in Spring Boot</b>Annotate a service method with <code>@Async</code> to run it on a separate thread pool managed by Spring; return type <code>CompletableFuture&lt;T&gt;</code> lets the caller compose on the result. Kafka consumers also run on their own listener threads, which is why thread-safety matters when they touch shared beans.</div>
+</section>
+<section class="topic" id="java-io">
+<h2>10. File I/O &amp; Serialization</h2>
+
+<h3>10.1 Reading &amp; Writing Files</h3>
+<pre><code>import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+public class Test {
+    public static void main(String[] args) throws IOException {
+        // Modern NIO approach (preferred)
+        Path path = Path.of("notes.txt");
+        Files.writeString(path, "Line 1\nLine 2\nLine 3");
+
+        List&lt;String&gt; lines = Files.readAllLines(path);
+        lines.forEach(System.out::println);
+
+        Files.deleteIfExists(path);
+    }
+}</code></pre>
+<div class="output">Line 1
+Line 2
+Line 3</div>
+
+<h3>10.2 Serialization</h3>
+<p>Implement <code>Serializable</code> to convert an object graph to bytes (for caching, sending over a network, etc). Note: JSON (via Jackson) is what Spring Boot REST APIs use by default instead of Java serialization — covered later.</p>
+<pre><code>import java.io.*;
+
+class User implements Serializable {
+    String name; int age;
+    User(String name, int age) { this.name = name; this.age = age; }
+    public String toString() { return name + "(" + age + ")"; }
+}
+
+public class Test {
+    public static void main(String[] args) throws Exception {
+        User u = new User("Ravi", 30);
+
+        // serialize to bytes
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        new ObjectOutputStream(bos).writeObject(u);
+
+        // deserialize back
+        ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bos.toByteArray()));
+        User restored = (User) in.readObject();
+        System.out.println(restored);
+    }
+}</code></pre>
+<div class="output">Ravi(30)</div>
+</section>
+
+<section class="topic" id="java-misc">
+<h2>11. Annotations, Reflection &amp; Modern Java Features</h2>
+
+<h3>11.1 Annotations</h3>
+<p>Annotations are metadata that frameworks like Spring read (often via reflection) to change behavior — <code>@Component</code>, <code>@Autowired</code>, <code>@RestController</code> are all annotations you'll use constantly. Here's how to define your own:</p>
+<pre><code>import java.lang.annotation.*;
+import java.lang.reflect.*;
+
+@Retention(RetentionPolicy.RUNTIME)   // available at runtime via reflection
+@Target(ElementType.METHOD)
+@interface LogExecution {
+    String value() default "";
+}
+
+class Service {
+    @LogExecution("createOrder")
+    public void createOrder() {
+        System.out.println("Order created");
+    }
+}
+
+public class Test {
+    public static void main(String[] args) throws Exception {
+        Method m = Service.class.getMethod("createOrder");
+        if (m.isAnnotationPresent(LogExecution.class)) {
+            LogExecution ann = m.getAnnotation(LogExecution.class);
+            System.out.println("About to run: " + ann.value());
+        }
+        new Service().createOrder();
+    }
+}</code></pre>
+<div class="output">About to run: createOrder
+Order created</div>
+<p>This is conceptually exactly what Spring AOP does to implement <code>@Transactional</code>, <code>@Async</code>, and Spring MVC's request-mapping annotations — it inspects annotations via reflection and wraps your method in a proxy.</p>
+
+<h3>11.2 Reflection Basics</h3>
+<pre><code>public class Test {
+    public static void main(String[] args) throws Exception {
+        Class&lt;?&gt; clazz = Class.forName("java.lang.String");
+        System.out.println(clazz.getSimpleName());
+        System.out.println(clazz.getPackageName());
+
+        Object instance = clazz.getDeclaredConstructor().newInstance();
+        System.out.println("Instance: '" + instance + "'");
+    }
+}</code></pre>
+<div class="output">String
+java.lang
+Instance: ''</div>
+
+<h3>11.3 Java Version Highlights You Should Know</h3>
+<table>
+<tr><th>Version</th><th>Key Features</th></tr>
+<tr><td>Java 8</td><td>Lambdas, Streams, Optional, default interface methods, new Date/Time API (java.time)</td></tr>
+<tr><td>Java 9</td><td>Module system (JPMS), private interface methods</td></tr>
+<tr><td>Java 10</td><td><code>var</code> local-variable type inference</td></tr>
+<tr><td>Java 14</td><td>Switch expressions (<code>-&gt;</code> syntax)</td></tr>
+<tr><td>Java 16</td><td>Records</td></tr>
+<tr><td>Java 17 (LTS)</td><td>Sealed classes, pattern matching for <code>instanceof</code></td></tr>
+<tr><td>Java 21 (LTS)</td><td>Virtual threads (Project Loom), record patterns, pattern matching for switch</td></tr>
+</table>
+<pre><code>public class Test {
+    sealed interface Shape permits Circle, Square {}
+    record Circle(double radius) implements Shape {}
+    record Square(double side) implements Shape {}
+
+    static double area(Shape shape) {
+        return switch (shape) {
+            case Circle c -&gt; Math.PI * c.radius() * c.radius();
+            case Square s -&gt; s.side() * s.side();
+        };
+    }
+
+    public static void main(String[] args) {
+        var s1 = new Circle(3);
+        var s2 = new Square(4);
+        System.out.printf("Circle area: %.2f%n", area(s1));
+        System.out.printf("Square area: %.2f%n", area(s2));
+    }
+}</code></pre>
+<div class="output">Circle area: 28.27
+Square area: 16.00</div>
+</section>
+<section class="topic" id="maven">
+<h2>12. Maven Essentials</h2>
+<p>Maven is a build automation and dependency management tool. Spring Boot projects are almost always built with Maven (or Gradle). It reads <code>pom.xml</code> to know what dependencies to download and how to build your project.</p>
+
+<h3>12.1 Project Object Model (pom.xml)</h3>
+<div class="filename">pom.xml</div>
+<pre><code>&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+    &lt;parent&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+        &lt;version&gt;3.3.0&lt;/version&gt;
+    &lt;/parent&gt;
+
+    &lt;groupId&gt;com.example&lt;/groupId&gt;
+    &lt;artifactId&gt;demo&lt;/artifactId&gt;
+    &lt;version&gt;0.0.1-SNAPSHOT&lt;/version&gt;
+
+    &lt;properties&gt;
+        &lt;java.version&gt;21&lt;/java.version&gt;
+    &lt;/properties&gt;
+
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+            &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+        &lt;/dependency&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+            &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+            &lt;scope&gt;runtime&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+
+    &lt;build&gt;
+        &lt;plugins&gt;
+            &lt;plugin&gt;
+                &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+                &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+            &lt;/plugin&gt;
+        &lt;/plugins&gt;
+    &lt;/build&gt;
+&lt;/project&gt;</code></pre>
+
+<h3>12.2 Key Concepts</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>groupId / artifactId / version</td><td>Uniquely identifies your project (or any dependency) — like a package name + name + version</td></tr>
+<tr><td>Parent POM</td><td><code>spring-boot-starter-parent</code> supplies sensible default versions for all Spring dependencies so you don't specify versions yourself</td></tr>
+<tr><td>Dependency scope</td><td><code>compile</code> (default, always needed), <code>runtime</code> (needed only when running, e.g. JDBC driver), <code>test</code> (only for tests)</td></tr>
+<tr><td>Local repository</td><td><code>~/.m2/repository</code> — downloaded dependencies are cached here</td></tr>
+</table>
+
+<h3>12.3 Common Maven Commands</h3>
+<pre><code>mvn clean          # delete the target/ build directory
+mvn compile         # compile source code
+mvn test            # run unit tests
+mvn package         # build a jar/war into target/
+mvn spring-boot:run # run a Spring Boot app directly
+mvn install         # package + install into local repo (~/.m2)</code></pre>
+</section>
+
+<section class="topic" id="jdbc">
+<h2>13. JDBC Basics</h2>
+<p>JDBC (Java Database Connectivity) is the low-level API for talking to relational databases. Spring Data JPA is built on top of it — understanding raw JDBC helps you understand what the ORM automates for you.</p>
+
+<pre><code>import java.sql.*;
+
+public class Test {
+    public static void main(String[] args) throws Exception {
+        String url = "jdbc:mysql://localhost:3306/mydb";
+        String user = "root";
+        String pass = "password";
+
+        try (Connection conn = DriverManager.getConnection(url, user, pass)) {
+
+            // Statement - vulnerable to SQL injection, avoid for user input
+            // PreparedStatement - safe, parameterized
+            String sql = "SELECT id, name, salary FROM employees WHERE salary &gt; ?";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setDouble(1, 50000);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        System.out.println(rs.getInt("id") + " - " + rs.getString("name") + " - " + rs.getDouble("salary"));
+                    }
+                }
+            }
+
+            // INSERT example
+            String insertSql = "INSERT INTO employees (name, salary) VALUES (?, ?)";
+            try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+                ps.setString(1, "New Hire");
+                ps.setDouble(2, 60000);
+                int rowsAffected = ps.executeUpdate();
+                System.out.println(rowsAffected + " row(s) inserted");
+            }
+        }
+    }
+}</code></pre>
+<div class="output">101 - Ravi Kumar - 55000.0
+104 - Asha Patel - 72000.0
+1 row(s) inserted</div>
+
+<div class="tip"><b>Always use PreparedStatement</b>Building SQL by string concatenation is how SQL injection attacks happen. <code>PreparedStatement</code> parameterizes values safely. Spring Data JPA does this for you automatically under the hood.</div>
+</section>
+<section class="topic" id="spring-core">
+<h2>14. Spring Core — IoC, Dependency Injection &amp; Beans</h2>
+
+<h3>14.1 The Problem Spring Solves</h3>
+<p>Without a framework, objects create their own dependencies:</p>
+<pre><code>class OrderService {
+    private PaymentProcessor processor = new StripePaymentProcessor(); // tightly coupled!
+}</code></pre>
+<p>This is hard to test (can't swap in a mock) and hard to change (switching payment providers means editing this class). <b>Inversion of Control (IoC)</b> flips this: instead of a class creating its own dependencies, an external container creates and "injects" them. <b>Dependency Injection (DI)</b> is the mechanism by which this happens.</p>
+<pre><code>class OrderService {
+    private final PaymentProcessor processor;
+    // dependency is INJECTED, not created here — OrderService doesn't care which
+    // implementation it gets, only that it satisfies the PaymentProcessor contract
+    OrderService(PaymentProcessor processor) {
+        this.processor = processor;
+    }
+}</code></pre>
+
+<h3>14.2 The Spring IoC Container &amp; Beans</h3>
+<p>A <b>bean</b> is simply an object that the Spring container instantiates, configures, and manages the lifecycle of. The container (<code>ApplicationContext</code>) is a registry of beans and knows how to wire them together.</p>
+
+<pre><code>public interface PaymentProcessor {
+    void pay(double amount);
+}
+
+@Component   // tells Spring: "create one instance of this and manage it as a bean"
+public class StripePaymentProcessor implements PaymentProcessor {
+    public void pay(double amount) {
+        System.out.println("Paid $" + amount + " via Stripe");
+    }
+}
+
+@Service     // a specialization of @Component for service-layer classes
+public class OrderService {
+    private final PaymentProcessor processor;
+
+    @Autowired  // Spring injects a matching bean automatically (constructor injection)
+    public OrderService(PaymentProcessor processor) {
+        this.processor = processor;
+    }
+
+    public void placeOrder(double amount) {
+        processor.pay(amount);
+    }
+}</code></pre>
+
+<h3>14.3 Three Ways to Inject Dependencies</h3>
+<pre><code>// 1. Constructor injection (RECOMMENDED) - immutable, testable, @Autowired optional on single constructor
+@Service
+public class OrderService {
+    private final PaymentProcessor processor;
+    public OrderService(PaymentProcessor processor) { this.processor = processor; }
+}
+
+// 2. Setter injection - useful for optional dependencies
+@Service
+public class OrderService {
+    private PaymentProcessor processor;
+    @Autowired
+    public void setProcessor(PaymentProcessor processor) { this.processor = processor; }
+}
+
+// 3. Field injection - concise but NOT recommended (hard to unit test, hides dependencies)
+@Service
+public class OrderService {
+    @Autowired
+    private PaymentProcessor processor;
+}</code></pre>
+<div class="warn"><b>Best practice</b>Always prefer constructor injection. It makes dependencies explicit, allows fields to be <code>final</code>, and lets you construct the object directly (with mocks) in unit tests without needing Spring at all.</div>
+
+<h3>14.4 Resolving Ambiguity: @Qualifier and @Primary</h3>
+<pre><code>public interface NotificationSender { void send(String msg); }
+
+@Component("emailSender")
+public class EmailSender implements NotificationSender {
+    public void send(String msg) { System.out.println("Email: " + msg); }
+}
+
+@Component("smsSender")
+@Primary   // default choice when multiple beans of this type exist
+public class SmsSender implements NotificationSender {
+    public void send(String msg) { System.out.println("SMS: " + msg); }
+}
+
+@Service
+public class AlertService {
+    private final NotificationSender sender;
+
+    public AlertService(@Qualifier("emailSender") NotificationSender sender) {
+        this.sender = sender;  // explicitly picks the email bean, overriding @Primary
+    }
+}</code></pre>
+
+<h3>14.5 Bean Scopes</h3>
+<table>
+<tr><th>Scope</th><th>Meaning</th></tr>
+<tr><td>singleton (default)</td><td>One shared instance per Spring container</td></tr>
+<tr><td>prototype</td><td>A new instance every time the bean is requested</td></tr>
+<tr><td>request</td><td>One instance per HTTP request (web apps only)</td></tr>
+<tr><td>session</td><td>One instance per HTTP session (web apps only)</td></tr>
+</table>
+<pre><code>@Component
+@Scope("prototype")
+public class ReportGenerator { ... }</code></pre>
+
+<h3>14.6 Java-based Configuration (@Configuration &amp; @Bean)</h3>
+<p>For beans you don't own (third-party classes) or need custom construction logic, define them explicitly in a configuration class instead of annotating the class itself.</p>
+<pre><code>@Configuration
+public class AppConfig {
+
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+
+    @Bean
+    public ObjectMapper objectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        return mapper;
+    }
+}</code></pre>
+
+<h3>14.7 Bean Lifecycle</h3>
+<pre><code>@Component
+public class CacheManager {
+
+    @PostConstruct   // runs once, right after dependency injection completes
+    public void init() {
+        System.out.println("Warming up cache...");
+    }
+
+    @PreDestroy      // runs once, right before the bean is destroyed (container shutdown)
+    public void cleanup() {
+        System.out.println("Flushing cache to disk...");
+    }
+}</code></pre>
+<div class="output">Warming up cache...
+(... application runs ...)
+Flushing cache to disk...</div>
+</section>
+
+<section class="topic" id="spring-annotations">
+<h2>15. Core Spring / Spring Boot Stereotype Annotations</h2>
+<table>
+<tr><th>Annotation</th><th>Purpose</th></tr>
+<tr><td>@Component</td><td>Generic Spring-managed bean</td></tr>
+<tr><td>@Service</td><td>Business/service-layer bean (semantic specialization of @Component)</td></tr>
+<tr><td>@Repository</td><td>Data-access-layer bean; also translates JDBC/Hibernate exceptions into Spring's unchecked DataAccessException hierarchy</td></tr>
+<tr><td>@Controller</td><td>Web MVC controller returning view names (server-rendered HTML)</td></tr>
+<tr><td>@RestController</td><td>@Controller + @ResponseBody — returns data (JSON) directly, not a view name; what you use for REST APIs</td></tr>
+<tr><td>@Configuration</td><td>Marks a class as a source of bean definitions</td></tr>
+<tr><td>@Autowired</td><td>Requests dependency injection</td></tr>
+<tr><td>@Value</td><td>Injects a value from application.properties/environment: <code>@Value("${server.port}")</code></td></tr>
+<tr><td>@ComponentScan</td><td>Tells Spring which packages to scan for annotated beans (enabled implicitly by @SpringBootApplication)</td></tr>
+</table>
+<p>Under the hood, all of <code>@Service</code>, <code>@Repository</code>, and <code>@Controller</code> are themselves annotated with <code>@Component</code> — they're just more descriptive names for the same underlying mechanism, and some add extra behavior (like exception translation for <code>@Repository</code>).</p>
+</section>
+<section class="topic" id="sb-intro">
+<h2>16. Spring Boot Introduction</h2>
+<p>Plain Spring requires a lot of manual XML/Java configuration (data sources, view resolvers, embedded servers). <b>Spring Boot</b> removes that ceremony via three ideas:</p>
+<ul>
+<li><b>Auto-configuration</b> — Spring Boot inspects what's on your classpath and configures sensible defaults automatically (e.g. seeing an H2 driver on the classpath auto-configures an in-memory DataSource).</li>
+<li><b>Starters</b> — curated dependency bundles (e.g. <code>spring-boot-starter-web</code> pulls in Spring MVC, an embedded Tomcat server, and Jackson for JSON, all version-aligned).</li>
+<li><b>Embedded server</b> — no need to deploy a WAR to an external Tomcat; the app is a self-contained runnable jar with the server embedded.</li>
+</ul>
+
+<h3>16.1 The Entry Point</h3>
+<div class="filename">DemoApplication.java</div>
+<pre><code>package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication   // = @Configuration + @EnableAutoConfiguration + @ComponentScan
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+    }
+}</code></pre>
+<div class="output">  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.3.0)
+
+2026-07-25T10:15:02  INFO 12345 --- [demo] : Starting DemoApplication
+2026-07-25T10:15:03  INFO 12345 --- [demo] : Tomcat started on port(s): 8080 (http)
+2026-07-25T10:15:03  INFO 12345 --- [demo] : Started DemoApplication in 1.842 seconds</div>
+
+<h3>16.2 What @SpringBootApplication Actually Does</h3>
+<table>
+<tr><th>Meta-annotation</th><th>Role</th></tr>
+<tr><td>@SpringBootConfiguration</td><td>Marks this class as a source of bean definitions (like @Configuration)</td></tr>
+<tr><td>@EnableAutoConfiguration</td><td>Turns on Spring Boot's classpath-scanning auto-configuration engine</td></tr>
+<tr><td>@ComponentScan</td><td>Scans the current package and sub-packages for @Component/@Service/@Repository/@Controller beans</td></tr>
+</table>
+<div class="warn"><b>Package placement matters</b>Put your main application class in the root package (e.g. <code>com.example.demo</code>) — component scanning only looks in this package and below. A controller in a sibling package won't be picked up.</div>
+</section>
+
+<section class="topic" id="sb-structure">
+<h2>17. Project Structure &amp; Starters</h2>
+
+<h3>17.1 Standard Layout</h3>
+<pre><code>demo/
+├── src/
+│   ├── main/
+│   │   ├── java/com/example/demo/
+│   │   │   ├── DemoApplication.java
+│   │   │   ├── controller/     -&gt; @RestController classes (HTTP layer)
+│   │   │   ├── service/        -&gt; @Service classes (business logic)
+│   │   │   ├── repository/     -&gt; @Repository interfaces (data access)
+│   │   │   ├── entity/         -&gt; @Entity classes (JPA models / DB tables)
+│   │   │   ├── dto/            -&gt; Data Transfer Objects (request/response shapes)
+│   │   │   ├── exception/      -&gt; custom exceptions + @ControllerAdvice
+│   │   │   └── config/         -&gt; @Configuration classes
+│   │   └── resources/
+│   │       ├── application.properties (or .yml)
+│   │       └── static/, templates/  (for server-rendered assets, if any)
+│   └── test/java/...            -&gt; mirrors main/ for unit + integration tests
+└── pom.xml</code></pre>
+
+<h3>17.2 Common Starters</h3>
+<table>
+<tr><th>Starter</th><th>Pulls in</th></tr>
+<tr><td>spring-boot-starter-web</td><td>Spring MVC, embedded Tomcat, Jackson (JSON)</td></tr>
+<tr><td>spring-boot-starter-data-jpa</td><td>Hibernate, Spring Data JPA, JDBC</td></tr>
+<tr><td>spring-boot-starter-security</td><td>Spring Security</td></tr>
+<tr><td>spring-boot-starter-validation</td><td>Bean Validation (Hibernate Validator)</td></tr>
+<tr><td>spring-boot-starter-test</td><td>JUnit 5, Mockito, AssertJ, Spring Test</td></tr>
+<tr><td>spring-kafka</td><td>Kafka producer/consumer support</td></tr>
+<tr><td>spring-cloud-starter-openfeign</td><td>Declarative REST clients (FeignClient)</td></tr>
+<tr><td>spring-boot-starter-actuator</td><td>Health checks, metrics, monitoring endpoints</td></tr>
+</table>
+</section>
+
+<section class="topic" id="sb-config">
+<h2>18. Configuration — Properties, YAML &amp; Profiles</h2>
+
+<h3>18.1 application.properties</h3>
+<div class="filename">src/main/resources/application.properties</div>
+<pre><code>server.port=8081
+spring.application.name=demo-service
+
+spring.datasource.url=jdbc:mysql://localhost:3306/mydb
+spring.datasource.username=root
+spring.datasource.password=password
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+logging.level.org.springframework=INFO
+logging.level.com.example.demo=DEBUG
+
+app.jwt.secret=mySecretKey12345
+app.jwt.expiration-ms=3600000</code></pre>
+
+<h3>18.2 Equivalent application.yml</h3>
+<div class="filename">src/main/resources/application.yml</div>
+<pre><code>server:
+  port: 8081
+
+spring:
+  application:
+    name: demo-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/mydb
+    username: root
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+app:
+  jwt:
+    secret: mySecretKey12345
+    expiration-ms: 3600000</code></pre>
+
+<h3>18.3 Reading Config in Code</h3>
+<pre><code>@Component
+public class JwtConfig {
+    @Value("${app.jwt.secret}")
+    private String secret;
+
+    @Value("${app.jwt.expiration-ms}")
+    private long expirationMs;
+}
+
+// Type-safe alternative for grouped properties (preferred for larger configs)
+@ConfigurationProperties(prefix = "app.jwt")
+@Component
+public class JwtProperties {
+    private String secret;
+    private long expirationMs;
+    // getters and setters required
+}</code></pre>
+
+<h3>18.4 Profiles — Environment-specific Config</h3>
+<div class="filename">application-dev.properties</div>
+<pre><code>spring.datasource.url=jdbc:h2:mem:devdb
+logging.level.com.example.demo=DEBUG</code></pre>
+<div class="filename">application-prod.properties</div>
+<pre><code>spring.datasource.url=jdbc:mysql://prod-db:3306/mydb
+logging.level.com.example.demo=WARN</code></pre>
+<pre><code># activate a profile
+java -jar app.jar --spring.profiles.active=prod
+
+# or in application.properties
+spring.profiles.active=dev</code></pre>
+<pre><code>@Service
+@Profile("dev")
+public class MockPaymentService implements PaymentService { ... }
+
+@Service
+@Profile("prod")
+public class RealPaymentService implements PaymentService { ... }</code></pre>
+
+<div class="tip"><b>Precedence tip</b>Spring Boot loads properties from multiple sources (command-line args, environment variables, application-{profile}.properties, application.properties) — command-line args win, letting you override any setting at deploy time without rebuilding.</div>
+</section>
+<section class="topic" id="rest-basics">
+<h2>19. REST Controllers &amp; Request Mappings</h2>
+
+<h3>19.1 Your First REST Controller</h3>
+<pre><code>@RestController
+@RequestMapping("/api/products")
+public class ProductController {
+
+    @GetMapping
+    public List&lt;Product&gt; getAll() {
+        return List.of(new Product(1L, "Laptop", 55000), new Product(2L, "Mouse", 500));
+    }
+
+    @GetMapping("/{id}")
+    public Product getById(@PathVariable Long id) {
+        return new Product(id, "Laptop", 55000);
+    }
+
+    @PostMapping
+    public Product create(@RequestBody Product product) {
+        System.out.println("Saving: " + product);
+        return product;
+    }
+}</code></pre>
+<pre><code>GET http://localhost:8080/api/products</code></pre>
+<div class="output">[
+  { "id": 1, "name": "Laptop", "price": 55000 },
+  { "id": 2, "name": "Mouse", "price": 500 }
+]</div>
+
+<h3>19.2 HTTP Method Mapping Annotations</h3>
+<table>
+<tr><th>Annotation</th><th>HTTP Verb</th><th>Typical use</th></tr>
+<tr><td>@GetMapping</td><td>GET</td><td>Read / fetch data (safe, idempotent)</td></tr>
+<tr><td>@PostMapping</td><td>POST</td><td>Create a new resource</td></tr>
+<tr><td>@PutMapping</td><td>PUT</td><td>Full update / replace a resource</td></tr>
+<tr><td>@PatchMapping</td><td>PATCH</td><td>Partial update</td></tr>
+<tr><td>@DeleteMapping</td><td>DELETE</td><td>Remove a resource</td></tr>
+</table>
+<p>All of these are shorthand for <code>@RequestMapping(method = RequestMethod.X)</code>.</p>
+
+<h3>19.3 A Realistic Layered Controller → Service → Repository</h3>
+<div class="filename">ProductController.java</div>
+<pre><code>@RestController
+@RequestMapping("/api/products")
+public class ProductController {
+
+    private final ProductService service;
+
+    public ProductController(ProductService service) {   // constructor injection
+        this.service = service;
+    }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Product&gt;&gt; getAll() {
+        return ResponseEntity.ok(service.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;Product&gt; getById(@PathVariable Long id) {
+        return service.findById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -&gt; ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;Product&gt; create(@Valid @RequestBody Product product) {
+        Product saved = service.save(product);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+}</code></pre>
+<div class="filename">ProductService.java</div>
+<pre><code>@Service
+public class ProductService {
+    private final ProductRepository repository;
+    public ProductService(ProductRepository repository) { this.repository = repository; }
+
+    public List&lt;Product&gt; findAll() { return repository.findAll(); }
+    public Optional&lt;Product&gt; findById(Long id) { return repository.findById(id); }
+    public Product save(Product p) { return repository.save(p); }
+}</code></pre>
+</section>
+
+<section class="topic" id="responseentity">
+<h2>20. ResponseEntity — Deep Dive</h2>
+<p><code>ResponseEntity&lt;T&gt;</code> represents the <b>entire</b> HTTP response — status code, headers, and body — giving you full control instead of just returning a plain object (which Spring would wrap with a default 200 OK). This is the professional way to build REST endpoints.</p>
+
+<h3>20.1 Basic Usage Patterns</h3>
+<pre><code>// 200 OK with a body
+return ResponseEntity.ok(product);
+
+// 200 OK, shorthand equivalent
+return ResponseEntity.status(HttpStatus.OK).body(product);
+
+// 201 Created (typically after a POST)
+return ResponseEntity.status(HttpStatus.CREATED).body(savedProduct);
+
+// 204 No Content (e.g. after a successful DELETE, no body to return)
+return ResponseEntity.noContent().build();
+
+// 404 Not Found
+return ResponseEntity.notFound().build();
+
+// 400 Bad Request with an error body
+return ResponseEntity.badRequest().body(new ErrorResponse("Invalid input"));
+
+// Custom status
+return ResponseEntity.status(HttpStatus.CONFLICT).body("Product already exists");</code></pre>
+
+<h3>20.2 Adding Headers</h3>
+<pre><code>@PostMapping
+public ResponseEntity&lt;Product&gt; create(@RequestBody Product product) {
+    Product saved = service.save(product);
+    URI location = URI.create("/api/products/" + saved.getId());
+
+    return ResponseEntity
+            .created(location)                       // 201 + Location header
+            .header("X-Custom-Header", "created-by-api")
+            .body(saved);
+}</code></pre>
+<div class="output">HTTP/1.1 201 Created
+Location: /api/products/17
+X-Custom-Header: created-by-api
+Content-Type: application/json
+
+{ "id": 17, "name": "Keyboard", "price": 1200 }</div>
+
+<h3>20.3 Full Worked Example — CRUD Controller Using ResponseEntity Throughout</h3>
+<pre><code>@RestController
+@RequestMapping("/api/products")
+public class ProductController {
+
+    private final ProductService service;
+    public ProductController(ProductService service) { this.service = service; }
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Product&gt;&gt; getAll() {
+        List&lt;Product&gt; products = service.findAll();
+        if (products.isEmpty()) {
+            return ResponseEntity.noContent().build();       // 204
+        }
+        return ResponseEntity.ok(products);                  // 200
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;Product&gt; getById(@PathVariable Long id) {
+        return service.findById(id)
+                .map(ResponseEntity::ok)                       // found -&gt; 200
+                .orElseGet(() -&gt; ResponseEntity.notFound().build()); // missing -&gt; 404
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;Product&gt; create(@Valid @RequestBody Product product) {
+        Product saved = service.save(product);
+        return ResponseEntity
+                .created(URI.create("/api/products/" + saved.getId()))
+                .body(saved);                                  // 201
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity&lt;Product&gt; update(@PathVariable Long id, @Valid @RequestBody Product product) {
+        if (!service.exists(id)) return ResponseEntity.notFound().build();  // 404
+        product.setId(id);
+        return ResponseEntity.ok(service.save(product));       // 200
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity&lt;Void&gt; delete(@PathVariable Long id) {
+        if (!service.exists(id)) return ResponseEntity.notFound().build();  // 404
+        service.deleteById(id);
+        return ResponseEntity.noContent().build();              // 204
+    }
+}</code></pre>
+
+<h3>20.4 Why not just return the object directly?</h3>
+<pre><code>// Works, but you lose control of status code / headers - always 200 OK
+@GetMapping("/{id}")
+public Product getById(@PathVariable Long id) {
+    return service.findById(id).orElseThrow();   // exception -&gt; 500 unless handled globally
+}
+
+// ResponseEntity gives explicit, intentional control per-branch
+@GetMapping("/{id}")
+public ResponseEntity&lt;Product&gt; getById(@PathVariable Long id) {
+    return service.findById(id).map(ResponseEntity::ok).orElseGet(() -&gt; ResponseEntity.notFound().build());
+}</code></pre>
+<div class="tip"><b>Rule of thumb</b>Use plain return types for very simple always-200 endpoints. Use <code>ResponseEntity&lt;T&gt;</code> whenever the status code or headers can meaningfully vary (which is most real-world endpoints) — it's the standard used in professional Spring Boot codebases.</div>
+
+<h3>20.5 Common HttpStatus values you'll use</h3>
+<table>
+<tr><th>Code</th><th>Constant</th><th>Meaning</th></tr>
+<tr><td>200</td><td>OK</td><td>Successful GET/PUT</td></tr>
+<tr><td>201</td><td>CREATED</td><td>Successful POST that created a resource</td></tr>
+<tr><td>204</td><td>NO_CONTENT</td><td>Successful DELETE, or empty successful result</td></tr>
+<tr><td>400</td><td>BAD_REQUEST</td><td>Invalid request body/params (validation failure)</td></tr>
+<tr><td>401</td><td>UNAUTHORIZED</td><td>Missing/invalid authentication</td></tr>
+<tr><td>403</td><td>FORBIDDEN</td><td>Authenticated but not permitted</td></tr>
+<tr><td>404</td><td>NOT_FOUND</td><td>Resource doesn't exist</td></tr>
+<tr><td>409</td><td>CONFLICT</td><td>State conflict, e.g. duplicate unique field</td></tr>
+<tr><td>500</td><td>INTERNAL_SERVER_ERROR</td><td>Unexpected server error</td></tr>
+</table>
+</section>
+
+<section class="topic" id="request-handling">
+<h2>21. Request Parameters, Path Variables &amp; Request Body</h2>
+
+<h3>21.1 @PathVariable</h3>
+<pre><code>@GetMapping("/{userId}/orders/{orderId}")
+public ResponseEntity&lt;Order&gt; getOrder(@PathVariable Long userId, @PathVariable Long orderId) {
+    // GET /api/users/5/orders/12
+    return ResponseEntity.ok(orderService.find(userId, orderId));
+}</code></pre>
+
+<h3>21.2 @RequestParam</h3>
+<pre><code>@GetMapping("/search")
+public ResponseEntity&lt;List&lt;Product&gt;&gt; search(
+        @RequestParam String keyword,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(required = false) Double maxPrice) {
+    // GET /api/products/search?keyword=phone&page=1&maxPrice=20000
+    return ResponseEntity.ok(service.search(keyword, page, maxPrice));
+}</code></pre>
+
+<h3>21.3 @RequestBody &amp; DTOs</h3>
+<p>Never expose your JPA entities directly in request/response bodies for anything beyond a toy project — use <b>DTOs (Data Transfer Objects)</b> to decouple your API contract from your database schema and avoid leaking internal fields.</p>
+<pre><code>// DTO for incoming create requests
+public record CreateProductRequest(
+    @NotBlank String name,
+    @Positive double price
+) {}
+
+// DTO for outgoing responses
+public record ProductResponse(Long id, String name, double price) {
+    public static ProductResponse from(Product p) {
+        return new ProductResponse(p.getId(), p.getName(), p.getPrice());
+    }
+}
+
+@PostMapping
+public ResponseEntity&lt;ProductResponse&gt; create(@Valid @RequestBody CreateProductRequest request) {
+    Product saved = service.save(new Product(request.name(), request.price()));
+    return ResponseEntity.status(HttpStatus.CREATED).body(ProductResponse.from(saved));
+}</code></pre>
+
+<h3>21.4 @RequestHeader &amp; @CookieValue</h3>
+<pre><code>@GetMapping("/profile")
+public ResponseEntity&lt;String&gt; profile(@RequestHeader("Authorization") String token) {
+    return ResponseEntity.ok("Token received: " + token);
+}</code></pre>
+</section>
+
+<section class="topic" id="validation">
+<h2>22. Bean Validation</h2>
+<p>Add <code>spring-boot-starter-validation</code>, annotate your DTO fields, and put <code>@Valid</code> on the controller parameter — Spring rejects invalid requests with a 400 automatically (when paired with the exception handler shown next).</p>
+
+<h3>22.1 Common Validation Annotations</h3>
+<table>
+<tr><th>Annotation</th><th>Checks</th></tr>
+<tr><td>@NotNull</td><td>Value must not be null</td></tr>
+<tr><td>@NotBlank</td><td>String must not be null/empty/whitespace-only</td></tr>
+<tr><td>@NotEmpty</td><td>Collection/String must not be null or empty</td></tr>
+<tr><td>@Size(min=, max=)</td><td>String/Collection length bounds</td></tr>
+<tr><td>@Min / @Max</td><td>Numeric bounds</td></tr>
+<tr><td>@Positive / @PositiveOrZero</td><td>Numeric sign checks</td></tr>
+<tr><td>@Email</td><td>Valid email format</td></tr>
+<tr><td>@Pattern(regexp=)</td><td>Custom regex match</td></tr>
+<tr><td>@Past / @Future</td><td>Date must be in the past/future</td></tr>
+</table>
+
+<pre><code>public record CreateUserRequest(
+    @NotBlank(message = "Name is required") String name,
+
+    @Email(message = "Must be a valid email") @NotBlank String email,
+
+    @Min(value = 18, message = "Must be at least 18") int age,
+
+    @Pattern(regexp = "^(?=.*[A-Z])(?=.*\\d).{8,}$",
+             message = "Password needs 8+ chars, one uppercase, one digit")
+    String password
+) {}</code></pre>
+<pre><code>@PostMapping("/users")
+public ResponseEntity&lt;UserResponse&gt; register(@Valid @RequestBody CreateUserRequest request) {
+    // if validation fails, Spring throws MethodArgumentNotValidException BEFORE this method body runs
+    return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(request));
+}</code></pre>
+<pre><code>POST /api/users
+{ "name": "", "email": "not-an-email", "age": 15, "password": "abc" }</code></pre>
+<div class="output">HTTP/1.1 400 Bad Request
+{
+  "timestamp": "2026-07-25T10:22:11",
+  "status": 400,
+  "errors": {
+    "name": "Name is required",
+    "email": "Must be a valid email",
+    "age": "Must be at least 18",
+    "password": "Password needs 8+ chars, one uppercase, one digit"
+  }
+}</div>
+</section>
+
+<section class="topic" id="exception-handling-sb">
+<h2>23. Global Exception Handling with @ControllerAdvice</h2>
+<p>Instead of try/catch in every controller method, centralize error handling in one place. This is where custom exceptions, <code>ResponseEntity</code>, and validation all come together.</p>
+
+<h3>23.1 Custom Exceptions</h3>
+<pre><code>public class ResourceNotFoundException extends RuntimeException {
+    public ResourceNotFoundException(String message) { super(message); }
+}
+
+public class DuplicateResourceException extends RuntimeException {
+    public DuplicateResourceException(String message) { super(message); }
+}</code></pre>
+
+<h3>23.2 Error Response Shape</h3>
+<pre><code>public record ErrorResponse(
+    LocalDateTime timestamp,
+    int status,
+    String error,
+    String message,
+    String path
+) {}</code></pre>
+
+<h3>23.3 The Global Handler</h3>
+<div class="filename">GlobalExceptionHandler.java</div>
+<pre><code>@RestControllerAdvice   // = @ControllerAdvice + @ResponseBody, applies to ALL @RestControllers
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleNotFound(ResourceNotFoundException ex, HttpServletRequest req) {
+        ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(), 404, "Not Found", ex.getMessage(), req.getRequestURI());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleDuplicate(DuplicateResourceException ex, HttpServletRequest req) {
+        ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(), 409, "Conflict", ex.getMessage(), req.getRequestURI());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)   // thrown by @Valid failures
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleValidation(MethodArgumentNotValidException ex) {
+        Map&lt;String, String&gt; fieldErrors = new HashMap&lt;&gt;();
+        ex.getBindingResult().getFieldErrors()
+          .forEach(err -&gt; fieldErrors.put(err.getField(), err.getDefaultMessage()));
+
+        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", 400);
+        body.put("errors", fieldErrors);
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(Exception.class)   // catch-all fallback
+    public ResponseEntity&lt;ErrorResponse&gt; handleGeneric(Exception ex, HttpServletRequest req) {
+        ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(), 500, "Internal Server Error", ex.getMessage(), req.getRequestURI());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+}</code></pre>
+
+<h3>23.4 Using It From a Service</h3>
+<pre><code>@Service
+public class ProductService {
+    private final ProductRepository repository;
+
+    public Product findByIdOrThrow(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -&gt; new ResourceNotFoundException("Product " + id + " not found"));
+    }
+}</code></pre>
+<pre><code>GET /api/products/999</code></pre>
+<div class="output">HTTP/1.1 404 Not Found
+{
+  "timestamp": "2026-07-25T10:25:40",
+  "status": 404,
+  "error": "Not Found",
+  "message": "Product 999 not found",
+  "path": "/api/products/999"
+}</div>
+<div class="tip"><b>Why this matters</b>Centralizing exception handling keeps controllers thin (just orchestration), keeps error response format consistent across your entire API, and means services can just <code>throw</code> meaningful exceptions without worrying about HTTP concerns at all.</div>
+</section>
+<section class="topic" id="jpa">
+<h2>24. Spring Data JPA &amp; Hibernate</h2>
+<p><b>JPA</b> (Jakarta Persistence API) is a specification for ORM (Object-Relational Mapping) in Java. <b>Hibernate</b> is the most common implementation. <b>Spring Data JPA</b> sits on top and eliminates almost all boilerplate DAO code by generating repository implementations for you at runtime.</p>
+
+<h3>24.1 Defining an Entity</h3>
+<pre><code>@Entity
+@Table(name = "products")
+public class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   // auto-increment PK
+    private Long id;
+
+    @Column(name = "product_name", nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false)
+    private double price;
+
+    @Column(unique = true)
+    private String sku;
+
+    @Enumerated(EnumType.STRING)     // store enum as readable text, not ordinal int
+    private Category category;
+
+    @CreationTimestamp               // Hibernate auto-fills on insert
+    private LocalDateTime createdAt;
+
+    protected Product() {}           // JPA requires a no-arg constructor
+
+    public Product(String name, double price) {
+        this.name = name; this.price = price;
+    }
+
+    // getters and setters ...
+}
+
+enum Category { ELECTRONICS, GROCERY, CLOTHING }</code></pre>
+
+<h3>24.2 The Repository Interface — Zero Implementation Needed</h3>
+<pre><code>public interface ProductRepository extends JpaRepository&lt;Product, Long&gt; {
+
+    // Spring Data generates the implementation from the METHOD NAME alone
+    List&lt;Product&gt; findByCategory(Category category);
+    List&lt;Product&gt; findByNameContainingIgnoreCase(String keyword);
+    List&lt;Product&gt; findByPriceBetween(double min, double max);
+    Optional&lt;Product&gt; findBySku(String sku);
+    boolean existsBySku(String sku);
+    long countByCategory(Category category);
+    void deleteByCategory(Category category);
+
+    // Custom JPQL when method-name derivation isn't enough
+    @Query("SELECT p FROM Product p WHERE p.price &gt; :minPrice ORDER BY p.price DESC")
+    List&lt;Product&gt; findExpensiveProducts(@Param("minPrice") double minPrice);
+
+    // Native SQL, when you need DB-specific features
+    @Query(value = "SELECT * FROM products WHERE sku LIKE CONCAT(:prefix, '%')", nativeQuery = true)
+    List&lt;Product&gt; findBySkuPrefix(@Param("prefix") String prefix);
+}</code></pre>
+
+<h3>24.3 JpaRepository — What You Get for Free</h3>
+<table>
+<tr><th>Method</th><th>Purpose</th></tr>
+<tr><td>save(entity)</td><td>Insert or update (based on whether the ID is set)</td></tr>
+<tr><td>findById(id)</td><td>Returns Optional&lt;T&gt;</td></tr>
+<tr><td>findAll()</td><td>All rows</td></tr>
+<tr><td>findAll(Pageable)</td><td>Paginated + sorted results</td></tr>
+<tr><td>deleteById(id)</td><td>Delete a row</td></tr>
+<tr><td>count()</td><td>Row count</td></tr>
+<tr><td>existsById(id)</td><td>Boolean existence check</td></tr>
+</table>
+
+<h3>24.4 Using It in a Service</h3>
+<pre><code>@Service
+public class ProductService {
+    private final ProductRepository repository;
+    public ProductService(ProductRepository repository) { this.repository = repository; }
+
+    public Product create(Product product) {
+        if (repository.existsBySku(product.getSku())) {
+            throw new DuplicateResourceException("SKU already exists: " + product.getSku());
+        }
+        return repository.save(product);
+    }
+
+    public Product findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -&gt; new ResourceNotFoundException("Product not found: " + id));
+    }
+
+    public Page&lt;Product&gt; findAllPaged(int page, int size) {
+        return repository.findAll(PageRequest.of(page, size, Sort.by("name").ascending()));
+    }
+}</code></pre>
+
+<h3>24.5 Pagination in the Controller</h3>
+<pre><code>@GetMapping
+public ResponseEntity&lt;Page&lt;Product&gt;&gt; getAll(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
+    return ResponseEntity.ok(productService.findAllPaged(page, size));
+}
+// GET /api/products?page=0&size=10</code></pre>
+<div class="output">{
+  "content": [ { "id": 1, "name": "Laptop", "price": 55000 }, ... ],
+  "totalElements": 42,
+  "totalPages": 5,
+  "number": 0,
+  "size": 10
+}</div>
+
+<h3>24.6 ddl-auto Values</h3>
+<table>
+<tr><th>Value</th><th>Behavior</th></tr>
+<tr><td>none</td><td>No schema management (use for production with migration tools like Flyway/Liquibase)</td></tr>
+<tr><td>validate</td><td>Verify schema matches entities, fail if not, never modifies</td></tr>
+<tr><td>update</td><td>Alter schema to match entities, additive only (safe for dev)</td></tr>
+<tr><td>create</td><td>Drop and recreate schema on every startup (dev/test only)</td></tr>
+<tr><td>create-drop</td><td>Like create, plus drops schema on shutdown (good for tests)</td></tr>
+</table>
+<div class="warn"><b>Production warning</b>Never use <code>update</code> or <code>create</code> in production. Use a migration tool like Flyway or Liquibase to version-control schema changes explicitly.</div>
+</section>
+
+<section class="topic" id="jpa-relationships">
+<h2>25. Entity Relationships</h2>
+
+<h3>25.1 @OneToMany / @ManyToOne (the most common pair)</h3>
+<pre><code>@Entity
+public class Department {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+
+    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;Employee&gt; employees = new ArrayList&lt;&gt;();
+}
+
+@Entity
+public class Employee {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+
+    @ManyToOne(fetch = FetchType.LAZY)          // the "many" side owns the foreign key
+    @JoinColumn(name = "department_id")
+    private Department department;
+}</code></pre>
+<p><code>mappedBy</code> on the <code>@OneToMany</code> side says "the foreign key is managed by the <code>department</code> field over on the Employee entity" — this side is the <b>inverse</b> side and doesn't own the relationship. The <code>@ManyToOne</code> side (with <code>@JoinColumn</code>) is the <b>owning</b> side.</p>
+
+<h3>25.2 @ManyToMany</h3>
+<pre><code>@Entity
+public class Student {
+    @Id @GeneratedValue private Long id;
+    private String name;
+
+    @ManyToMany
+    @JoinTable(
+        name = "student_course",
+        joinColumns = @JoinColumn(name = "student_id"),
+        inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set&lt;Course&gt; courses = new HashSet&lt;&gt;();
+}
+
+@Entity
+public class Course {
+    @Id @GeneratedValue private Long id;
+    private String title;
+
+    @ManyToMany(mappedBy = "courses")
+    private Set&lt;Student&gt; students = new HashSet&lt;&gt;();
+}</code></pre>
+
+<h3>25.3 @OneToOne</h3>
+<pre><code>@Entity
+public class User {
+    @Id @GeneratedValue private Long id;
+    private String username;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "profile_id", referencedColumnName = "id")
+    private UserProfile profile;
+}</code></pre>
+
+<h3>25.4 FetchType.LAZY vs EAGER</h3>
+<table>
+<tr><th>Fetch Type</th><th>Behavior</th><th>Default for</th></tr>
+<tr><td>LAZY</td><td>Related data is loaded only when accessed (extra query on demand)</td><td>@OneToMany, @ManyToMany</td></tr>
+<tr><td>EAGER</td><td>Related data is loaded immediately with the parent (one bigger join query)</td><td>@ManyToOne, @OneToOne</td></tr>
+</table>
+<div class="warn"><b>N+1 query problem</b>Lazily loading a collection inside a loop (e.g. iterating departments and touching <code>dept.getEmployees()</code> for each) triggers one query per department. Fix with <code>JOIN FETCH</code> in a JPQL query, or <code>@EntityGraph</code>, to fetch everything in a single query.</div>
+<pre><code>@Query("SELECT d FROM Department d JOIN FETCH d.employees WHERE d.id = :id")
+Optional&lt;Department&gt; findByIdWithEmployees(@Param("id") Long id);</code></pre>
+
+<h3>25.5 Cascade Types</h3>
+<table>
+<tr><th>Cascade</th><th>Effect</th></tr>
+<tr><td>PERSIST</td><td>Saving the parent also saves new children</td></tr>
+<tr><td>MERGE</td><td>Updating the parent also updates children</td></tr>
+<tr><td>REMOVE</td><td>Deleting the parent also deletes children</td></tr>
+<tr><td>ALL</td><td>All of the above</td></tr>
+</table>
+</section>
+
+<section class="topic" id="transactions">
+<h2>26. Transactions</h2>
+<p>A transaction groups multiple database operations so they either all succeed or all roll back together — critical for operations like "debit account A, credit account B."</p>
+
+<h3>26.1 @Transactional</h3>
+<pre><code>@Service
+public class TransferService {
+    private final AccountRepository accountRepository;
+    public TransferService(AccountRepository accountRepository) { this.accountRepository = accountRepository; }
+
+    @Transactional
+    public void transfer(Long fromId, Long toId, double amount) {
+        Account from = accountRepository.findById(fromId).orElseThrow();
+        Account to = accountRepository.findById(toId).orElseThrow();
+
+        if (from.getBalance() &lt; amount) {
+            throw new IllegalStateException("Insufficient funds");   // triggers rollback
+        }
+
+        from.setBalance(from.getBalance() - amount);
+        to.setBalance(to.getBalance() + amount);
+
+        accountRepository.save(from);
+        accountRepository.save(to);
+        // if an exception is thrown ANYWHERE above, BOTH saves are rolled back automatically
+    }
+}</code></pre>
+
+<h3>26.2 Key Rules</h3>
+<ul>
+<li>By default, <code>@Transactional</code> rolls back on <b>unchecked</b> exceptions (RuntimeException) but <b>not</b> on checked exceptions — override with <code>rollbackFor = Exception.class</code> if needed.</li>
+<li><code>@Transactional</code> works via a Spring AOP proxy — calling an <code>@Transactional</code> method from <b>within the same class</b> bypasses the proxy and the annotation has no effect. Call it through an injected bean reference instead.</li>
+<li>Place <code>@Transactional</code> on <b>service-layer</b> methods, not repository or controller methods — the service defines the unit of work.</li>
+</ul>
+
+<h3>26.3 Propagation &amp; Isolation (brief reference)</h3>
+<table>
+<tr><th>Propagation</th><th>Meaning</th></tr>
+<tr><td>REQUIRED (default)</td><td>Join existing transaction, or create one if none exists</td></tr>
+<tr><td>REQUIRES_NEW</td><td>Always start a new, independent transaction (suspends any existing one)</td></tr>
+<tr><td>NESTED</td><td>Nested transaction with its own savepoint, rolled back independently</td></tr>
+</table>
+<pre><code>@Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+public void auditLog(String message) {
+    // runs in its own transaction so it's saved even if the caller's transaction rolls back
+}</code></pre>
+</section>
+<section class="topic" id="spring-security">
+<h2>27. Spring Security &amp; JWT</h2>
+
+<h3>27.1 Core Concepts</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Authentication</td><td>"Who are you?" — verifying identity (username/password, token, etc.)</td></tr>
+<tr><td>Authorization</td><td>"What are you allowed to do?" — checking permissions/roles for an already-authenticated user</td></tr>
+<tr><td>Principal</td><td>The currently authenticated user</td></tr>
+<tr><td>SecurityContext</td><td>Thread-bound holder of the current Authentication object</td></tr>
+<tr><td>Filter chain</td><td>Spring Security intercepts every request through a chain of servlet filters before it reaches your controller</td></tr>
+</table>
+
+<h3>27.2 Basic Security Configuration (Spring Security 6+)</h3>
+<pre><code>@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();     // never store plain-text passwords
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -&gt; csrf.disable())                       // typically disabled for stateless REST APIs
+            .sessionManagement(sm -&gt; sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                .anyRequest().authenticated()
+            )
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+}</code></pre>
+
+<h3>27.3 Password Hashing on Registration</h3>
+<pre><code>@Service
+public class AuthService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public User register(String username, String rawPassword) {
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(rawPassword));   // hash before saving, NEVER store raw
+        return userRepository.save(user);
+    }
+
+    public boolean login(String username, String rawPassword) {
+        User user = userRepository.findByUsername(username).orElseThrow();
+        return passwordEncoder.matches(rawPassword, user.getPassword());
+    }
+}</code></pre>
+
+<h3>27.4 JWT (JSON Web Token) Flow</h3>
+<p>JWT enables <b>stateless</b> authentication — the server doesn't store session state; instead, the client sends a signed token with every request that the server verifies.</p>
+<pre><code>Client                          Server
+  |-- POST /api/auth/login --------&gt;|  (username + password)
+  |                                 |  verify credentials, generate signed JWT
+  |&lt;---------- JWT token -----------|
+  |                                 |
+  |-- GET /api/orders --------------&gt;|  Header: Authorization: Bearer &lt;token&gt;
+  |                                 |  JwtAuthFilter validates signature + expiry,
+  |                                 |  sets SecurityContext, request proceeds
+  |&lt;---------- 200 OK --------------|</code></pre>
+
+<h3>27.5 Generating &amp; Validating a JWT</h3>
+<pre><code>@Component
+public class JwtUtil {
+    @Value("${app.jwt.secret}")
+    private String secret;
+
+    @Value("${app.jwt.expiration-ms}")
+    private long expirationMs;
+
+    public String generateToken(String username) {
+        return Jwts.builder()
+                .setSubject(username)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + expirationMs))
+                .signWith(Keys.hmacShaKeyFor(secret.getBytes()), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public String extractUsername(String token) {
+        return Jwts.parserBuilder().setSigningKey(secret.getBytes()).build()
+                .parseClaimsJws(token).getBody().getSubject();
+    }
+
+    public boolean isValid(String token) {
+        try {
+            Jwts.parserBuilder().setSigningKey(secret.getBytes()).build().parseClaimsJws(token);
+            return true;
+        } catch (JwtException e) {
+            return false;
+        }
+    }
+}</code></pre>
+
+<h3>27.6 The JWT Filter</h3>
+<pre><code>@Component
+public class JwtAuthFilter extends OncePerRequestFilter {
+    private final JwtUtil jwtUtil;
+    private final UserDetailsService userDetailsService;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            String token = header.substring(7);
+            if (jwtUtil.isValid(token)) {
+                String username = jwtUtil.extractUsername(token);
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+
+                UsernamePasswordAuthenticationToken authToken =
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
+        }
+        chain.doFilter(request, response);
+    }
+}</code></pre>
+
+<h3>27.7 Login Endpoint</h3>
+<pre><code>@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+    private final AuthenticationManager authManager;
+    private final JwtUtil jwtUtil;
+
+    @PostMapping("/login")
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; login(@RequestBody LoginRequest request) {
+        authManager.authenticate(
+            new UsernamePasswordAuthenticationToken(request.username(), request.password()));
+
+        String token = jwtUtil.generateToken(request.username());
+        return ResponseEntity.ok(Map.of("token", token));
+    }
+}</code></pre>
+<pre><code>POST /api/auth/login
+{ "username": "asha", "password": "secret123" }</code></pre>
+<div class="output">HTTP/1.1 200 OK
+{ "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhc2hhIiwiaWF0IjoxNzUzNDM4NjAwfQ.abc123..." }</div>
+
+<h3>27.8 Method-level Authorization</h3>
+<pre><code>@Configuration
+@EnableMethodSecurity   // enables @PreAuthorize / @PostAuthorize
+public class MethodSecurityConfig {}
+
+@Service
+public class AdminService {
+    @PreAuthorize("hasRole('ADMIN')")
+    public void deleteAllUsers() { ... }
+
+    @PreAuthorize("#userId == authentication.principal.id or hasRole('ADMIN')")
+    public User getUser(Long userId) { ... }  // user can view own data, or admin can view anyone's
+}</code></pre>
+</section>
+<section class="topic" id="feignclient">
+<h2>28. FeignClient — Declarative REST Clients</h2>
+<p>In a microservices architecture, services need to call each other over HTTP. <b>OpenFeign</b> lets you declare a Java interface describing a remote API, and Spring generates the HTTP-calling implementation for you — no manual <code>RestTemplate</code>/<code>WebClient</code> boilerplate.</p>
+
+<h3>28.1 Setup</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-cloud-starter-openfeign&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>@SpringBootApplication
+@EnableFeignClients            // turns on Feign client scanning
+public class DemoApplication { ... }</code></pre>
+
+<h3>28.2 Defining a Feign Client</h3>
+<p>Scenario: an <code>order-service</code> needs to call a separate <code>inventory-service</code> to check stock.</p>
+<pre><code>@FeignClient(name = "inventory-service", url = "${inventory.service.url}")
+public interface InventoryClient {
+
+    @GetMapping("/api/inventory/{productId}")
+    InventoryResponse checkStock(@PathVariable("productId") Long productId);
+
+    @PostMapping("/api/inventory/reserve")
+    ReservationResponse reserve(@RequestBody ReservationRequest request);
+}
+
+public record InventoryResponse(Long productId, int quantityAvailable) {}
+public record ReservationRequest(Long productId, int quantity) {}
+public record ReservationResponse(boolean success, String message) {}</code></pre>
+
+<h3>28.3 Using It Like Any Other Bean</h3>
+<pre><code>@Service
+public class OrderService {
+    private final InventoryClient inventoryClient;   // injected like a normal Spring bean
+
+    public OrderService(InventoryClient inventoryClient) {
+        this.inventoryClient = inventoryClient;
+    }
+
+    public Order placeOrder(Long productId, int quantity) {
+        InventoryResponse stock = inventoryClient.checkStock(productId);   // real HTTP call under the hood
+
+        if (stock.quantityAvailable() &lt; quantity) {
+            throw new IllegalStateException("Not enough stock for product " + productId);
+        }
+
+        ReservationResponse reservation = inventoryClient.reserve(new ReservationRequest(productId, quantity));
+        if (!reservation.success()) {
+            throw new IllegalStateException("Reservation failed: " + reservation.message());
+        }
+
+        return new Order(productId, quantity, "CONFIRMED");
+    }
+}</code></pre>
+<div class="output">// order-service log
+Calling inventory-service GET /api/inventory/17 ...
+Response: InventoryResponse[productId=17, quantityAvailable=42]
+Calling inventory-service POST /api/inventory/reserve ...
+Response: ReservationResponse[success=true, message=Reserved]</div>
+
+<h3>28.4 application.properties</h3>
+<pre><code>inventory.service.url=http://localhost:8082</code></pre>
+<p>In a real microservices setup with service discovery (Eureka), you'd omit <code>url</code> and instead set <code>name</code> to the registered service name — Feign then resolves the actual host/port dynamically via the discovery client, so you never hard-code addresses.</p>
+
+<h3>28.5 Handling Failures — Fallbacks with Resilience4j</h3>
+<pre><code>@FeignClient(name = "inventory-service", fallback = InventoryClientFallback.class)
+public interface InventoryClient {
+    @GetMapping("/api/inventory/{productId}")
+    InventoryResponse checkStock(@PathVariable Long productId);
+}
+
+@Component
+public class InventoryClientFallback implements InventoryClient {
+    @Override
+    public InventoryResponse checkStock(Long productId) {
+        // called automatically if inventory-service is down/times out
+        return new InventoryResponse(productId, 0);   // safe default
+    }
+}</code></pre>
+
+<h3>28.6 Adding Request Headers / Interceptors (e.g. forwarding a JWT)</h3>
+<pre><code>@Component
+public class FeignAuthInterceptor implements RequestInterceptor {
+    @Override
+    public void apply(RequestTemplate template) {
+        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        String token = attrs.getRequest().getHeader("Authorization");
+        if (token != null) {
+            template.header("Authorization", token);   // propagate the caller's token downstream
+        }
+    }
+}</code></pre>
+
+<h3>28.7 Logging Feign Calls</h3>
+<pre><code>logging.level.com.example.demo.client.InventoryClient=DEBUG</code></pre>
+<pre><code>@Bean
+Logger.Level feignLoggerLevel() {
+    return Logger.Level.FULL;   // NONE, BASIC, HEADERS, or FULL
+}</code></pre>
+</section>
+<section class="topic" id="kafka">
+<h2>29. Apache Kafka with Spring Boot</h2>
+<p>Kafka is a distributed event-streaming platform used for asynchronous, decoupled communication between services — instead of Service A calling Service B directly (like FeignClient), Service A publishes an <b>event</b> to a <b>topic</b>, and any number of interested services <b>consume</b> it independently, whenever they're ready.</p>
+
+<h3>29.1 Core Concepts</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Topic</td><td>A named stream of events (e.g. <code>order-events</code>)</td></tr>
+<tr><td>Partition</td><td>A topic is split into ordered partitions for parallelism; messages with the same key always land in the same partition (preserving order per key)</td></tr>
+<tr><td>Producer</td><td>Publishes messages to a topic</td></tr>
+<tr><td>Consumer</td><td>Subscribes to a topic and processes messages</td></tr>
+<tr><td>Consumer Group</td><td>A set of consumers that share the work of consuming a topic — each partition is read by only one consumer in the group at a time</td></tr>
+<tr><td>Offset</td><td>A consumer's position (bookmark) within a partition</td></tr>
+<tr><td>Broker</td><td>A single Kafka server; a Kafka cluster is made up of multiple brokers</td></tr>
+</table>
+
+<h3>29.2 Why Use Kafka Instead of Direct REST Calls?</h3>
+<ul>
+<li><b>Decoupling</b> — the producer doesn't need to know who (or how many services) consume the event.</li>
+<li><b>Resilience</b> — if a consumer service is down, messages wait in the topic until it comes back, instead of the call simply failing.</li>
+<li><b>Scalability</b> — many consumers can process events in parallel across partitions.</li>
+<li>Use <b>FeignClient/REST</b> for synchronous request-response ("give me this data now"). Use <b>Kafka</b> for asynchronous, fire-and-forget events ("this happened, react if you care").</li>
+</ul>
+
+<h3>29.3 Setup</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.kafka&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-kafka&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>spring.kafka.bootstrap-servers=localhost:9092
+spring.kafka.consumer.group-id=order-service-group
+spring.kafka.consumer.auto-offset-reset=earliest
+spring.kafka.consumer.key-deserializer=org.apache.kafka.common.serialization.StringDeserializer
+spring.kafka.consumer.value-deserializer=org.springframework.kafka.support.serializer.JsonDeserializer
+spring.kafka.producer.key-serializer=org.apache.kafka.common.serialization.StringSerializer
+spring.kafka.producer.value-serializer=org.springframework.kafka.support.serializer.JsonSerializer
+spring.kafka.consumer.properties.spring.json.trusted.packages=*</code></pre>
+
+<h3>29.4 The Event Payload</h3>
+<pre><code>public record OrderPlacedEvent(Long orderId, Long productId, int quantity, LocalDateTime timestamp) {}</code></pre>
+
+<h3>29.5 Producing Messages</h3>
+<pre><code>@Service
+public class OrderEventProducer {
+    private final KafkaTemplate&lt;String, OrderPlacedEvent&gt; kafkaTemplate;
+
+    public OrderEventProducer(KafkaTemplate&lt;String, OrderPlacedEvent&gt; kafkaTemplate) {
+        this.kafkaTemplate = kafkaTemplate;
+    }
+
+    public void publishOrderPlaced(Order order) {
+        OrderPlacedEvent event = new OrderPlacedEvent(
+            order.getId(), order.getProductId(), order.getQuantity(), LocalDateTime.now());
+
+        // key = orderId string, ensures all events for the same order stay in order
+        kafkaTemplate.send("order-events", order.getId().toString(), event);
+        System.out.println("Published: " + event);
+    }
+}</code></pre>
+<pre><code>@Service
+public class OrderService {
+    private final OrderRepository repository;
+    private final OrderEventProducer eventProducer;
+
+    public Order placeOrder(Order order) {
+        Order saved = repository.save(order);
+        eventProducer.publishOrderPlaced(saved);   // fire event AFTER the DB commit succeeds
+        return saved;
+    }
+}</code></pre>
+
+<h3>29.6 Consuming Messages</h3>
+<div class="filename">In a separate service, e.g. inventory-service or notification-service</div>
+<pre><code>@Component
+public class OrderEventConsumer {
+
+    @KafkaListener(topics = "order-events", groupId = "inventory-service-group")
+    public void handleOrderPlaced(OrderPlacedEvent event) {
+        System.out.println("Received order event: " + event);
+        // e.g. decrement stock, send confirmation email, update analytics, etc.
+    }
+}</code></pre>
+<div class="output">// order-service console
+Published: OrderPlacedEvent[orderId=501, productId=17, quantity=2, timestamp=2026-07-25T10:40:12]
+
+// inventory-service console (separate JVM/process, consuming asynchronously)
+Received order event: OrderPlacedEvent[orderId=501, productId=17, quantity=2, timestamp=2026-07-25T10:40:12]</div>
+
+<h3>29.7 Manual Acknowledgment (at-least-once processing control)</h3>
+<pre><code>spring.kafka.listener.ack-mode=manual</code></pre>
+<pre><code>@KafkaListener(topics = "order-events", groupId = "inventory-service-group")
+public void handleOrderPlaced(OrderPlacedEvent event, Acknowledgment ack) {
+    try {
+        processEvent(event);
+        ack.acknowledge();   // only commit the offset after successful processing
+    } catch (Exception e) {
+        System.out.println("Processing failed, message will be redelivered: " + e.getMessage());
+        // don't acknowledge -&gt; Kafka will redeliver on restart/rebalance
+    }
+}</code></pre>
+
+<h3>29.8 Error Handling &amp; Retry</h3>
+<pre><code>@Bean
+public DefaultErrorHandler errorHandler() {
+    // retry 3 times with a 1-second backoff, then give up (send to a dead-letter topic if configured)
+    return new DefaultErrorHandler(new FixedBackOff(1000L, 3));
+}</code></pre>
+
+<h3>29.9 Creating a Topic Programmatically</h3>
+<pre><code>@Configuration
+public class KafkaTopicConfig {
+    @Bean
+    public NewTopic orderEventsTopic() {
+        return TopicBuilder.name("order-events")
+                .partitions(3)
+                .replicas(1)
+                .build();
+    }
+}</code></pre>
+
+<div class="tip"><b>Mental model</b>Think of Kafka as a durable, replayable message log rather than a queue. Consumers don't remove messages — they just move their own bookmark (offset) forward, meaning multiple independent consumer groups can each read the entire topic at their own pace.</div>
+</section>
+<section class="topic" id="microservices-extra">
+<h2>30. Service Discovery, Config Server &amp; API Gateway</h2>
+<p>A production microservices system typically has these supporting pieces alongside your business services:</p>
+
+<h3>30.1 Eureka — Service Discovery</h3>
+<p>Instead of hard-coding <code>http://localhost:8082</code> for every service (which breaks the moment you scale to multiple instances or change hosts), services <b>register themselves</b> with Eureka, and callers ask Eureka "where is inventory-service right now?"</p>
+<pre><code>// Eureka Server (its own small Spring Boot app)
+@SpringBootApplication
+@EnableEurekaServer
+public class DiscoveryServerApplication { ... }</code></pre>
+<pre><code>server.port=8761</code></pre>
+<pre><code>// Every microservice registers itself as a client
+@SpringBootApplication
+@EnableDiscoveryClient
+public class OrderServiceApplication { ... }</code></pre>
+<pre><code>spring.application.name=order-service
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka/</code></pre>
+<p>With Eureka in place, a <code>@FeignClient(name = "inventory-service")</code> resolves the real address automatically via the discovery client — no <code>url</code> attribute needed.</p>
+
+<h3>30.2 Spring Cloud Config Server — Centralized Configuration</h3>
+<p>Instead of every microservice keeping its own <code>application.properties</code>, a Config Server serves configuration (often backed by a Git repo) to all services centrally — change a property in one place, and services pick it up.</p>
+<pre><code>@SpringBootApplication
+@EnableConfigServer
+public class ConfigServerApplication { ... }</code></pre>
+<pre><code>spring.cloud.config.server.git.uri=https://github.com/yourorg/config-repo</code></pre>
+<pre><code>// each microservice, in bootstrap.properties / application.properties
+spring.config.import=configserver:http://localhost:8888
+spring.application.name=order-service</code></pre>
+
+<h3>30.3 API Gateway — Single Entry Point</h3>
+<p>Instead of clients calling each microservice directly, all traffic goes through one gateway, which handles routing, authentication, rate-limiting, and logging in one place.</p>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-cloud-starter-gateway&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>spring:
+  cloud:
+    gateway:
+      routes:
+        - id: order-service
+          uri: lb://order-service          # lb:// = load-balanced via Eureka
+          predicates:
+            - Path=/api/orders/**
+        - id: inventory-service
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory/**</code></pre>
+
+<h3>30.4 How These Pieces Fit Together</h3>
+<pre><code>                     ┌────────────────┐
+   Client  ───────►  │   API Gateway   │
+                     └───────┬─────────┘
+                             │  routes by path
+             ┌───────────────┼────────────────┐
+             ▼                                 ▼
+     ┌───────────────┐                 ┌────────────────┐
+     │ order-service  │ ── Feign ────► │ inventory-service│
+     └───────┬────────┘                └────────┬─────────┘
+             │  registers with                  │  registers with
+             ▼                                   ▼
+        ┌─────────────── Eureka (discovery) ───────────────┐
+        └────────────────────────────────────────────────────┘
+             │  both pull config from
+             ▼
+        ┌─────────────── Config Server ─────────────┐
+        └────────────────────────────────────────────┘
+             │  order-service also publishes/consumes
+             ▼
+        ┌─────────────── Kafka broker ──────────────┐
+        └────────────────────────────────────────────┘</code></pre>
+</section>
+<section class="topic" id="testing">
+<h2>31. Testing — JUnit 5 &amp; Mockito</h2>
+
+<h3>31.1 A Plain Unit Test</h3>
+<pre><code>import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CalculatorTest {
+
+    @Test
+    void addsTwoNumbers() {
+        Calculator calc = new Calculator();
+        assertEquals(5, calc.add(2, 3));
+    }
+
+    @Test
+    void throwsOnDivideByZero() {
+        Calculator calc = new Calculator();
+        assertThrows(ArithmeticException.class, () -&gt; calc.divide(10, 0));
+    }
+}</code></pre>
+<div class="output">✔ addsTwoNumbers
+✔ throwsOnDivideByZero
+
+Tests run: 2, Failures: 0</div>
+
+<h3>31.2 Common JUnit 5 Annotations</h3>
+<table>
+<tr><th>Annotation</th><th>Purpose</th></tr>
+<tr><td>@Test</td><td>Marks a test method</td></tr>
+<tr><td>@BeforeEach / @AfterEach</td><td>Runs before/after every test method</td></tr>
+<tr><td>@BeforeAll / @AfterAll</td><td>Runs once before/after all tests in the class (must be static)</td></tr>
+<tr><td>@DisplayName</td><td>Custom readable test name in reports</td></tr>
+<tr><td>@ParameterizedTest</td><td>Run the same test logic with multiple inputs</td></tr>
+<tr><td>@Disabled</td><td>Skip a test</td></tr>
+</table>
+
+<h3>31.3 Mocking Dependencies with Mockito</h3>
+<p>Unit tests should test one class in isolation — mock out its dependencies so you're not accidentally testing the database or another service too.</p>
+<pre><code>@ExtendWith(MockitoExtension.class)
+class ProductServiceTest {
+
+    @Mock
+    private ProductRepository repository;      // fake implementation, no real DB
+
+    @InjectMocks
+    private ProductService service;             // real object, with mocks injected in
+
+    @Test
+    void returnsProductWhenFound() {
+        Product product = new Product("Laptop", 55000);
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
+
+        Product result = service.findById(1L);
+
+        assertEquals("Laptop", result.getName());
+        verify(repository, times(1)).findById(1L);   // assert the mock was actually called
+    }
+
+    @Test
+    void throwsWhenNotFound() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -&gt; service.findById(99L));
+    }
+}</code></pre>
+<div class="output">✔ returnsProductWhenFound
+✔ throwsWhenNotFound
+
+Tests run: 2, Failures: 0</div>
+
+<h3>31.4 Testing REST Controllers with @WebMvcTest</h3>
+<pre><code>@WebMvcTest(ProductController.class)   // loads only the web layer, not the whole app context
+class ProductControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private ProductService productService;
+
+    @Test
+    void getByIdReturns200() throws Exception {
+        when(productService.findById(1L)).thenReturn(new Product("Laptop", 55000));
+
+        mockMvc.perform(get("/api/products/1"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.name").value("Laptop"));
+    }
+
+    @Test
+    void getByIdReturns404WhenMissing() throws Exception {
+        when(productService.findById(99L)).thenThrow(new ResourceNotFoundException("Not found"));
+
+        mockMvc.perform(get("/api/products/99"))
+               .andExpect(status().isNotFound());
+    }
+}</code></pre>
+
+<h3>31.5 Full Integration Test with @SpringBootTest</h3>
+<pre><code>@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc
+class ProductIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ProductRepository repository;   // hits a real (test) database, e.g. H2
+
+    @Test
+    void createAndFetchProduct() throws Exception {
+        String json = """
+            { "name": "Keyboard", "price": 1200 }
+        """;
+
+        mockMvc.perform(post("/api/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+               .andExpect(status().isCreated());
+
+        assertEquals(1, repository.count());
+    }
+}</code></pre>
+<div class="note"><b>Test pyramid</b>Favor many fast unit tests (Mockito, no Spring context) over fewer slow integration tests (@SpringBootTest, real context). Use @WebMvcTest/@DataJpaTest for layer-specific tests when you need Spring wiring but not the entire app.</div>
+</section>
+
+<section class="topic" id="actuator">
+<h2>32. Actuator, Logging &amp; Monitoring</h2>
+
+<h3>32.1 Spring Boot Actuator</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>management.endpoints.web.exposure.include=health,info,metrics,env
+management.endpoint.health.show-details=always</code></pre>
+<pre><code>GET /actuator/health</code></pre>
+<div class="output">{
+  "status": "UP",
+  "components": {
+    "db": { "status": "UP", "details": { "database": "MySQL" } },
+    "diskSpace": { "status": "UP" }
+  }
+}</div>
+<pre><code>GET /actuator/metrics/jvm.memory.used</code></pre>
+<div class="output">{ "name": "jvm.memory.used", "measurements": [ { "statistic": "VALUE", "value": 8.5e7 } ] }</div>
+
+<h3>32.2 Logging</h3>
+<pre><code>@Service
+public class ProductService {
+    private static final Logger log = LoggerFactory.getLogger(ProductService.class);
+
+    public Product create(Product product) {
+        log.info("Creating product: {}", product.getName());
+        try {
+            return repository.save(product);
+        } catch (DataIntegrityViolationException e) {
+            log.error("Failed to save product: {}", product.getName(), e);
+            throw new DuplicateResourceException("Product already exists");
+        }
+    }
+}</code></pre>
+<table>
+<tr><th>Level</th><th>Use for</th></tr>
+<tr><td>ERROR</td><td>Something failed and needs attention</td></tr>
+<tr><td>WARN</td><td>Unexpected but recoverable situation</td></tr>
+<tr><td>INFO</td><td>Key business events (order placed, user registered)</td></tr>
+<tr><td>DEBUG</td><td>Detailed flow info, useful in development only</td></tr>
+</table>
+</section>
+
+<section class="topic" id="deployment">
+<h2>33. Packaging, Docker &amp; Deployment</h2>
+
+<h3>33.1 Build an Executable Jar</h3>
+<pre><code>mvn clean package
+# produces target/demo-0.0.1-SNAPSHOT.jar
+
+java -jar target/demo-0.0.1-SNAPSHOT.jar
+java -jar target/demo-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod</code></pre>
+
+<h3>33.2 Dockerizing a Spring Boot App</h3>
+<div class="filename">Dockerfile</div>
+<pre><code>FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY target/demo-0.0.1-SNAPSHOT.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]</code></pre>
+<pre><code>docker build -t demo-app:1.0 .
+docker run -p 8080:8080 -e SPRING_PROFILES_ACTIVE=prod demo-app:1.0</code></pre>
+
+<h3>33.3 docker-compose for a Full Stack (App + DB + Kafka)</h3>
+<div class="filename">docker-compose.yml</div>
+<pre><code>version: "3.8"
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/mydb
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on: [db, kafka]
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: mydb
+      MYSQL_ROOT_PASSWORD: password
+    ports: ["3306:3306"]
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment: { ZOOKEEPER_CLIENT_PORT: 2181 }
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on: [zookeeper]
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+    ports: ["9092:9092"]</code></pre>
+<pre><code>docker-compose up --build</code></pre>
+
+<div class="tip"><b>Deployment targets</b>Once containerized, the same image runs anywhere: a single VM, AWS ECS/EKS, Google Cloud Run, Azure Container Apps, or Kubernetes. Kubernetes adds orchestration (auto-scaling, self-healing, rolling deploys) on top of the same Docker image.</div>
+</section>
+<section class="topic" id="fullstack">
+<h2>34. Capstone — Full-Stack Project Walkthrough</h2>
+<p>This ties every concept above into one coherent project: a small <b>E-Commerce Order System</b> with two microservices communicating over both REST (FeignClient) and events (Kafka), secured with JWT, backed by JPA/MySQL, and containerized.</p>
+
+<h3>34.1 Architecture</h3>
+<pre><code>┌────────────┐        REST (Feign)       ┌──────────────────┐
+│ order-service│ ─────────────────────►  │ inventory-service  │
+│  (port 8081)│                          │   (port 8082)      │
+└──────┬───────┘                         └─────────┬──────────┘
+       │  MySQL (orders)                            │ MySQL (inventory)
+       │                                             │
+       │  Kafka: publishes "order-events"            │ Kafka: consumes "order-events"
+       └─────────────────────────────────────────────┘
+       Both secured via JWT issued by order-service's /api/auth/login</code></pre>
+
+<h3>34.2 order-service — Entities</h3>
+<pre><code>@Entity
+public class Order {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private Long productId;
+    private int quantity;
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
+    private LocalDateTime createdAt = LocalDateTime.now();
+}
+enum OrderStatus { PENDING, CONFIRMED, REJECTED }</code></pre>
+
+<h3>34.3 order-service — Repository, Feign Client, Kafka Producer</h3>
+<pre><code>public interface OrderRepository extends JpaRepository&lt;Order, Long&gt; {
+    List&lt;Order&gt; findByStatus(OrderStatus status);
+}
+
+@FeignClient(name = "inventory-service", url = "${inventory.service.url}")
+public interface InventoryClient {
+    @GetMapping("/api/inventory/{productId}")
+    InventoryResponse checkStock(@PathVariable Long productId);
+}
+
+@Service
+public class OrderEventProducer {
+    private final KafkaTemplate&lt;String, OrderPlacedEvent&gt; kafkaTemplate;
+    public void publish(Order order) {
+        kafkaTemplate.send("order-events", order.getId().toString(),
+            new OrderPlacedEvent(order.getId(), order.getProductId(), order.getQuantity(), LocalDateTime.now()));
+    }
+}</code></pre>
+
+<h3>34.4 order-service — Business Logic</h3>
+<pre><code>@Service
+public class OrderService {
+    private final OrderRepository orderRepository;
+    private final InventoryClient inventoryClient;
+    private final OrderEventProducer eventProducer;
+
+    @Transactional
+    public Order placeOrder(CreateOrderRequest request) {
+        InventoryResponse stock = inventoryClient.checkStock(request.productId());
+
+        Order order = new Order();
+        order.setProductId(request.productId());
+        order.setQuantity(request.quantity());
+
+        if (stock.quantityAvailable() &lt; request.quantity()) {
+            order.setStatus(OrderStatus.REJECTED);
+            orderRepository.save(order);
+            throw new IllegalStateException("Insufficient stock for product " + request.productId());
+        }
+
+        order.setStatus(OrderStatus.CONFIRMED);
+        Order saved = orderRepository.save(order);
+        eventProducer.publish(saved);    // notify inventory-service to decrement stock asynchronously
+        return saved;
+    }
+}</code></pre>
+
+<h3>34.5 order-service — Controller (ResponseEntity + Validation + Security)</h3>
+<pre><code>@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+    private final OrderService orderService;
+
+    @PostMapping
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity&lt;Order&gt; place(@Valid @RequestBody CreateOrderRequest request) {
+        Order order = orderService.placeOrder(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(order);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;Order&gt; getById(@PathVariable Long id) {
+        return orderService.findById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -&gt; ResponseEntity.notFound().build());
+    }
+}
+
+public record CreateOrderRequest(
+    @NotNull Long productId,
+    @Positive int quantity
+) {}</code></pre>
+
+<h3>34.6 inventory-service — Kafka Consumer (reacts to order-service's events)</h3>
+<pre><code>@Component
+public class OrderEventConsumer {
+    private final InventoryRepository inventoryRepository;
+
+    @KafkaListener(topics = "order-events", groupId = "inventory-service-group")
+    @Transactional
+    public void onOrderPlaced(OrderPlacedEvent event) {
+        Inventory inventory = inventoryRepository.findByProductId(event.productId())
+                .orElseThrow(() -&gt; new ResourceNotFoundException("No inventory for " + event.productId()));
+
+        inventory.setQuantityAvailable(inventory.getQuantityAvailable() - event.quantity());
+        inventoryRepository.save(inventory);
+        System.out.println("Stock updated for product " + event.productId());
+    }
+}</code></pre>
+
+<h3>34.7 Global Exception Handling (shared pattern in both services)</h3>
+<pre><code>@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleNotFound(ResourceNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(LocalDateTime.now(), 404, "Not Found", ex.getMessage()));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleConflict(IllegalStateException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(LocalDateTime.now(), 409, "Conflict", ex.getMessage()));
+    }
+}</code></pre>
+
+<h3>34.8 End-to-End Request Trace</h3>
+<pre><code>1. Client -&gt; POST /api/auth/login (order-service) -&gt; receives JWT
+2. Client -&gt; POST /api/orders  (Authorization: Bearer &lt;JWT&gt;)
+     -&gt; JwtAuthFilter validates token, sets SecurityContext
+     -&gt; OrderController.place() -&gt; @Valid checks CreateOrderRequest
+     -&gt; OrderService.placeOrder()
+          -&gt; InventoryClient.checkStock()  [Feign -&gt; real HTTP call to inventory-service]
+          -&gt; saves Order via OrderRepository (JPA/Hibernate -&gt; MySQL)
+          -&gt; OrderEventProducer.publish()  [Kafka -&gt; "order-events" topic]
+     -&gt; ResponseEntity 201 Created returned to client
+3. (async, separate process) inventory-service's OrderEventConsumer picks up the event
+     -&gt; updates Inventory row via InventoryRepository (JPA -&gt; its own MySQL)</code></pre>
+<div class="output">POST /api/orders
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+{ "productId": 17, "quantity": 2 }
+
+HTTP/1.1 201 Created
+{ "id": 501, "productId": 17, "quantity": 2, "status": "CONFIRMED", "createdAt": "2026-07-25T10:55:03" }
+
+// inventory-service console (a moment later, asynchronously)
+Stock updated for product 17</div>
+
+<h3>34.9 What You've Now Covered End-to-End</h3>
+<ul>
+<li>Java fundamentals → OOP design of entities/services</li>
+<li>Collections &amp; Streams → filtering/transforming query results</li>
+<li>Exceptions → custom business exceptions + global handling</li>
+<li>Spring Core (DI/IoC) → every <code>@Service</code>/<code>@Repository</code> wired automatically</li>
+<li>Spring Boot config → per-environment properties, profiles</li>
+<li>REST + ResponseEntity → precise HTTP status/response control</li>
+<li>Validation → rejecting bad input before it reaches business logic</li>
+<li>Spring Data JPA → entities, relationships, transactions</li>
+<li>Spring Security + JWT → stateless authentication/authorization</li>
+<li>FeignClient → synchronous service-to-service calls</li>
+<li>Kafka → asynchronous, decoupled event-driven communication</li>
+<li>Testing → unit + integration tests for confidence before deploy</li>
+<li>Docker/Actuator → packaging, health checks, running in production</li>
+</ul>
+
+<div class="tip"><b>Next steps</b>Build this project yourself, end to end, on your own machine — start with a single service, get REST + JPA working, add Security, then split into two services and wire up Feign and Kafka last. Building incrementally like this is far more effective than reading straight through.</div>
+</section>
+
+<footer class="pagefoot">
+Complete Java &amp; Spring Boot Notes — covers Java core, Spring Core, Spring Boot, REST APIs, ResponseEntity, JPA, Security/JWT, FeignClient, Kafka, microservices infrastructure, testing, and deployment.
+</footer>
+
+
+</main>
+
+<script>
+  // Active link highlighting on scroll
+  const links = document.querySelectorAll('nav.sidebar a');
+  const sections = Array.from(links).map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+  function onScroll(){
+    let idx = 0;
+    const y = window.scrollY + 90;
+    sections.forEach((s,i)=>{ if(s && s.offsetTop <= y) idx = i; });
+    links.forEach(l=>l.classList.remove('active'));
+    if(links[idx]) links[idx].classList.add('active');
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  // Sidebar search filter
+  document.getElementById('searchBox').addEventListener('input', function(e){
+    const q = e.target.value.toLowerCase();
+    links.forEach(l=>{
+      l.style.display = l.textContent.toLowerCase().includes(q) ? 'block' : 'none';
+    });
+  });
+</script>
+</body>
+</html>
