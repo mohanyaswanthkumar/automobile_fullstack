@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Boot — Experienced Developer Interview Guide</title>
+<style>
+  :root{
+    --green:#2f8d46; --green-dark:#256b36; --bg:#ffffff; --sidebar-bg:#1f2430;
+    --sidebar-bg-active:#2f8d46; --text:#26292c; --muted:#5b6570; --code-bg:#1e1e2e;
+    --code-text:#d4d4dc; --output-bg:#0f2f1c; --output-text:#8ef0ac; --border:#e3e6e8;
+    --note-bg:#fff8e1; --note-border:#f0c14b; --warn-bg:#fdecea; --warn-border:#e57373;
+    --tip-bg:#e8f6ee; --tip-border:#2f8d46; --q-bg:#eef2ff; --q-border:#5b6ee1;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; font-family:"Segoe UI", Arial, Helvetica, sans-serif; color:var(--text); background:var(--bg); font-size:15.5px; line-height:1.65;}
+  a{color:var(--green-dark); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  header.topbar{position:fixed; top:0; left:0; right:0; height:56px; background:var(--green); color:#fff; display:flex; align-items:center; padding:0 18px; z-index:1000; box-shadow:0 1px 4px rgba(0,0,0,.15);}
+  header.topbar .brand{font-size:19px; font-weight:700; letter-spacing:.3px;}
+  header.topbar .brand span{opacity:.85; font-weight:400; font-size:13px; margin-left:10px;}
+  #menuToggle{display:none; background:none;border:none;color:#fff;font-size:22px;cursor:pointer;margin-right:10px;}
+  nav.sidebar{position:fixed; top:56px; left:0; bottom:0; width:290px; overflow-y:auto; background:var(--sidebar-bg); padding:10px 0 60px 0; z-index:900;}
+  nav.sidebar .grp-title{color:#8f9bb3; text-transform:uppercase; font-size:11.5px; letter-spacing:1px; padding:16px 20px 6px; font-weight:700;}
+  nav.sidebar a{display:block; color:#c7cede; padding:7px 20px 7px 26px; font-size:14px; border-left:3px solid transparent;}
+  nav.sidebar a:hover{background:#2a3040; text-decoration:none; color:#fff;}
+  nav.sidebar a.active{background:#28344a; border-left:3px solid var(--sidebar-bg-active); color:#fff;}
+  main{margin-left:290px; margin-top:56px; padding:34px 46px 100px; max-width:1000px;}
+  section.topic{padding-top:8px; border-top:1px solid var(--border); margin-top:36px;}
+  section.topic:first-child{border-top:none; margin-top:0;}
+  h1.page-title{font-size:30px; margin:0 0 6px; color:var(--green-dark);}
+  h1.page-sub{font-size:15px; color:var(--muted); font-weight:400; margin-bottom:40px;}
+  h2{font-size:23px; color:var(--green-dark); margin-top:38px; padding-bottom:6px; border-bottom:2px solid var(--green);}
+  h3{font-size:18px; color:#1f2937; margin-top:24px;}
+  h4{font-size:15.5px; color:#1f2937; margin-top:18px;}
+  p{margin:10px 0;}
+  ul,ol{padding-left:24px;}
+  li{margin:5px 0;}
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:14.5px;}
+  table th,table td{border:1px solid var(--border); padding:8px 12px; text-align:left;}
+  table th{background:#f4f6f7; color:var(--green-dark);}
+  table tr:nth-child(even){background:#fafbfb;}
+  code{background:#f1f3f4; padding:2px 6px; border-radius:3px; font-family:"Consolas","Monaco",monospace; font-size:13.5px; color:#c0392b;}
+  pre{background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:6px; overflow-x:auto; font-family:"Consolas","Monaco",monospace; font-size:13.5px; line-height:1.55; margin:12px 0;}
+  pre code{background:none; padding:0; color:inherit; font-size:inherit;}
+  .filename{background:#151521; color:#9fb0c9; font-family:"Consolas",monospace; font-size:12.5px; padding:6px 14px; border-radius:6px 6px 0 0; margin:12px 0 -12px; display:inline-block; border-bottom:2px solid var(--green);}
+  .output{background:var(--output-bg); color:var(--output-text); padding:14px 18px; border-radius:6px; font-family:"Consolas","Monaco",monospace; font-size:13.5px; margin:8px 0 16px; white-space:pre-wrap;}
+  .output::before{content:"▶ Output"; display:block; color:#5fd88a; font-size:11px; margin-bottom:6px; letter-spacing:1px; text-transform:uppercase;}
+  .note,.tip,.warn,.q{padding:12px 16px; border-radius:4px; margin:16px 0; font-size:14.5px;}
+  .note{background:var(--note-bg); border-left:4px solid var(--note-border);}
+  .tip{background:var(--tip-bg); border-left:4px solid var(--tip-border);}
+  .warn{background:var(--warn-bg); border-left:4px solid var(--warn-border);}
+  .q{background:var(--q-bg); border-left:4px solid var(--q-border);}
+  .note b,.tip b,.warn b,.q b{display:block; margin-bottom:3px;}
+  .qlist{list-style:none; padding-left:0;}
+  .qlist li{background:#f7f8fc; border:1px solid var(--border); border-left:3px solid var(--q-border); padding:9px 14px; margin:7px 0; border-radius:4px;}
+  footer.pagefoot{margin-top:70px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px;}
+  #searchBox{padding:8px 12px; margin:12px 20px 6px; width:calc(100% - 40px); border-radius:4px; border:1px solid #3a4257; background:#262c3b; color:#fff; font-size:13px;}
+  #searchBox::placeholder{color:#8f9bb3;}
+  @media (max-width:900px){
+    nav.sidebar{transform:translateX(-100%); transition:transform .2s ease; width:270px;}
+    nav.sidebar.open{transform:translateX(0);}
+    main{margin-left:0; padding:24px 18px 100px;}
+    #menuToggle{display:inline-block;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button id="menuToggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
+  <div class="brand">JavaPoint<span>Experienced Spring Boot Developer — Interview &amp; Industry Patterns Guide</span></div>
+</header>
+
+<nav class="sidebar">
+  <input type="text" id="searchBox" placeholder="Filter topics...">
+
+  <div class="grp-title">Interview Prep — Foundations</div>
+  <a href="#adv-java">Advanced Core Java</a>
+  <a href="#solid-patterns">SOLID Principles &amp; Design Patterns</a>
+
+  <div class="grp-title">Interview Prep — Spring</div>
+  <a href="#spring-internals">Spring Core Internals</a>
+  <a href="#sb-internals">Spring Boot Internals</a>
+  <a href="#rest-design">REST API Design Deep-Dive</a>
+  <a href="#jpa-advanced">JPA / Hibernate Advanced</a>
+  <a href="#tx-locking">Transactions, Isolation &amp; Locking</a>
+
+  <div class="grp-title">Interview Prep — Distributed Systems</div>
+  <a href="#microservice-patterns">Microservices Patterns</a>
+  <a href="#kafka-advanced">Kafka Advanced</a>
+  <a href="#security-advanced">Security — OAuth2 &amp; JWT Internals</a>
+  <a href="#caching">Caching (Redis)</a>
+
+  <div class="grp-title">Interview Prep — Quality &amp; Ops</div>
+  <a href="#testing-advanced">Testing Strategy (incl. Testcontainers)</a>
+  <a href="#performance">Performance &amp; JVM Tuning</a>
+  <a href="#system-design">System Design &amp; Scenario Questions</a>
+  <a href="#quickfire">Quick-Fire Q&amp;A Bank</a>
+
+  <div class="grp-title">Industry Code Patterns</div>
+  <a href="#layer-controller">Controller Layer Patterns</a>
+  <a href="#layer-service">Service Layer Patterns</a>
+  <a href="#layer-repository">Repository Layer Patterns</a>
+  <a href="#layer-model">Model / Entity Layer Patterns</a>
+  <a href="#layer-dto">DTO &amp; Mapper Patterns</a>
+  <a href="#tools-libs">Industry-Standard Tooling Cheat Sheet</a>
+</nav>
+
+<main>
+<h1 class="page-title">Experienced Spring Boot Developer — Interview &amp; Industry Guide</h1>
+<h1 class="page-sub">What experienced-level interviews actually probe, and the code patterns real production codebases use in each layer.</h1>
+
+<section class="topic" id="adv-java">
+<h2>1. Advanced Core Java — What Gets Asked at Senior Level</h2>
+<p>At experienced level, interviewers assume you know syntax and probe <b>why things work the way they do</b>. Be ready to explain, not just recite.</p>
+
+<h3>1.1 JVM Memory Model</h3>
+<table>
+<tr><th>Region</th><th>Holds</th><th>Notes</th></tr>
+<tr><td>Heap</td><td>All objects, arrays</td><td>Divided into Young Gen (Eden + 2 Survivor spaces) and Old Gen; garbage collected</td></tr>
+<tr><td>Stack</td><td>Local variables, method call frames, references</td><td>One per thread; <code>StackOverflowError</code> on deep/infinite recursion</td></tr>
+<tr><td>Metaspace (Java 8+)</td><td>Class metadata</td><td>Replaced PermGen; grows into native memory, not bounded by heap size</td></tr>
+<tr><td>String Pool</td><td>Interned string literals</td><td>Lives in heap since Java 7; <code>String.intern()</code> adds to it</td></tr>
+</table>
+
+<div class="q"><b>Likely question</b>"Explain the difference between Young Gen and Old Gen GC, and when a Minor GC vs Major/Full GC runs." — Objects are created in Eden; surviving objects move between Survivor spaces (via age counter); objects surviving enough cycles get <b>promoted</b> to Old Gen. Minor GC cleans Young Gen (fast, frequent). Major/Full GC cleans Old Gen (slower, stop-the-world, should be minimized in latency-sensitive services).</div>
+
+<h3>1.2 Garbage Collectors</h3>
+<table>
+<tr><th>Collector</th><th>Best for</th></tr>
+<tr><td>Serial GC</td><td>Small heaps, single-threaded apps</td></tr>
+<tr><td>Parallel GC</td><td>Throughput-focused batch jobs</td></tr>
+<tr><td>G1 GC (default since Java 9)</td><td>Balanced latency + throughput for most server apps</td></tr>
+<tr><td>ZGC / Shenandoah</td><td>Very large heaps, ultra-low pause times (sub-millisecond)</td></tr>
+</table>
+
+<h3>1.3 equals() / hashCode() Contract</h3>
+<ul>
+<li>If <code>a.equals(b)</code> is true, <code>a.hashCode() == b.hashCode()</code> must also be true.</li>
+<li>The reverse is <b>not</b> required — equal hash codes don't imply equal objects (hash collisions are fine).</li>
+<li>Breaking this contract silently corrupts <code>HashMap</code>/<code>HashSet</code> behavior (lookups fail even though the object is "in" the set).</li>
+</ul>
+
+<h3>1.4 String Immutability — Why?</h3>
+<ul>
+<li>Security — Strings are used for class names, file paths, network connections; mutability would allow tampering after validation.</li>
+<li>String pool caching only works safely if strings can't change underneath shared references.</li>
+<li>Thread-safety — immutable objects are automatically safe to share across threads with no synchronization.</li>
+<li>Consistent hashCode — allows the value to be cached (computed once), which is exactly why Strings make good HashMap keys.</li>
+</ul>
+
+<h3>1.5 == vs .equals() vs Objects.equals()</h3>
+<pre><code>String a = "hello";
+String b = "hello";
+String c = new String("hello");
+
+a == b;                    // true - both from string pool
+a == c;                    // false - c is a distinct heap object
+a.equals(c);                // true - value comparison
+Objects.equals(null, null); // true - null-safe equals, avoids NPE</code></pre>
+
+<h3>1.6 Functional Interfaces &amp; Streams Internals</h3>
+<div class="q"><b>Likely question</b>"Are Java streams lazy or eager? What triggers execution?" — Intermediate operations (<code>map</code>, <code>filter</code>) are lazy; nothing runs until a terminal operation (<code>collect</code>, <code>forEach</code>, <code>reduce</code>) is invoked. This lets the JVM fuse operations into a single pass per element instead of materializing intermediate collections.</div>
+<div class="q"><b>Likely question</b>"Difference between parallel and sequential streams — when would you NOT use parallelStream()?" — <code>parallelStream()</code> splits work across the common ForkJoinPool. Avoid it for small collections (overhead exceeds benefit), I/O-bound work (it's meant for CPU-bound work), or when operations aren't stateless/associative (can produce incorrect or non-deterministic results with ordered/stateful reduce operations).</div>
+
+<h3>1.7 Records vs Lombok @Data — Know the Trade-off</h3>
+<table>
+<tr><th>Records</th><th>Lombok @Data</th></tr>
+<tr><td>Native to the JVM (Java 16+), no annotation processor needed</td><td>Requires an annotation processor / build plugin</td></tr>
+<tr><td>Always immutable (fields are final)</td><td>Generates mutable getters/setters by default</td></tr>
+<tr><td>Can't extend another class (implicitly final, extends Record)</td><td>Works with regular class inheritance</td></tr>
+<tr><td>Great fit for DTOs</td><td>Great fit for JPA entities (need mutable setters, no-arg constructor, no forced immutability)</td></tr>
+</table>
+<div class="warn"><b>Common trap</b>Never use a Java <code>record</code> as a JPA <code>@Entity</code> — entities need a mutable no-arg constructor and mutable fields for Hibernate's proxying/dirty-checking to work; records are immutable and final.</div>
+
+<h3>1.8 Checked vs Unchecked — the "Why" Behind the Design</h3>
+<div class="q"><b>Likely question</b>"Why does Spring make almost all its exceptions unchecked, when Java itself encourages checked exceptions for I/O?" — Checked exceptions force every layer in a call chain to declare or wrap them, which becomes unwieldy across many abstraction layers (e.g. a repository method calling JDBC through five layers up to a controller). Spring deliberately wraps checked exceptions (like <code>SQLException</code>) into its own unchecked <code>DataAccessException</code> hierarchy so calling code isn't forced to handle exceptions it usually can't meaningfully recover from anyway — it can choose to catch specific ones or let a global handler manage them.</div>
+</section>
+<section class="topic" id="solid-patterns">
+<h2>2. SOLID Principles &amp; Design Patterns</h2>
+<p>Senior interviews frequently ask you to identify a SOLID violation in a code snippet, or to name which pattern a piece of Spring machinery uses.</p>
+
+<h3>2.1 SOLID, with Spring Examples</h3>
+<table>
+<tr><th>Principle</th><th>Meaning</th><th>Where Spring embodies it</th></tr>
+<tr><td><b>S</b>ingle Responsibility</td><td>A class should have one reason to change</td><td>Controller (HTTP concerns) / Service (business logic) / Repository (persistence) separation</td></tr>
+<tr><td><b>O</b>pen/Closed</td><td>Open for extension, closed for modification</td><td>Adding a new <code>PaymentProcessor</code> implementation without touching existing code, because callers depend on the interface</td></tr>
+<tr><td><b>L</b>iskov Substitution</td><td>Subtypes must be substitutable for their base type without breaking behavior</td><td>Any bean implementing an interface can be swapped in via DI without the caller knowing/caring</td></tr>
+<tr><td><b>I</b>nterface Segregation</td><td>Prefer many small, specific interfaces over one fat interface</td><td>Spring Data splits <code>CrudRepository</code>, <code>PagingAndSortingRepository</code>, <code>JpaRepository</code> instead of one giant interface</td></tr>
+<tr><td><b>D</b>ependency Inversion</td><td>Depend on abstractions, not concrete implementations</td><td>The entire IoC container — services depend on interfaces, Spring injects concrete beans</td></tr>
+</table>
+
+<h3>2.2 Design Patterns You Must Recognize</h3>
+<table>
+<tr><th>Pattern</th><th>Where it shows up in Spring / typical usage</th></tr>
+<tr><td>Singleton</td><td>Default Spring bean scope — one instance per container</td></tr>
+<tr><td>Factory / Factory Method</td><td><code>BeanFactory</code>, <code>ApplicationContext.getBean()</code>; <code>@Bean</code> methods in <code>@Configuration</code> classes act as factory methods</td></tr>
+<tr><td>Proxy</td><td>Spring AOP — <code>@Transactional</code>, <code>@Async</code>, <code>@Cacheable</code> all work by wrapping your bean in a JDK dynamic proxy or CGLIB proxy</td></tr>
+<tr><td>Template Method</td><td><code>JdbcTemplate</code>, <code>RestTemplate</code> — fixed algorithm skeleton, customizable steps via callbacks</td></tr>
+<tr><td>Builder</td><td>Lombok's <code>@Builder</code>; constructing complex request/DTO objects fluently</td></tr>
+<tr><td>Strategy</td><td>Multiple implementations of an interface selected at runtime — e.g. different <code>PaymentProcessor</code> or <code>NotificationSender</code> beans picked via <code>@Qualifier</code></td></tr>
+<tr><td>Observer</td><td>Spring's <code>ApplicationEventPublisher</code> / <code>@EventListener</code>; also the conceptual basis of Kafka pub/sub</td></tr>
+<tr><td>Decorator</td><td>Spring Security filter chain — each filter wraps/decorates behavior around the request</td></tr>
+<tr><td>Chain of Responsibility</td><td>Servlet filter chain, Spring Security filter chain, <code>@ExceptionHandler</code> resolution order</td></tr>
+<tr><td>Adapter</td><td><code>HandlerAdapter</code> in Spring MVC — adapts different controller types to a common invocation interface</td></tr>
+</table>
+
+<h3>2.3 Proxy Pattern — Why @Transactional Sometimes "Doesn't Work"</h3>
+<pre><code>@Service
+public class OrderService {
+
+    public void placeOrder() {
+        this.saveOrder();   // calling a method on "this" BYPASSES the Spring proxy
+    }
+
+    @Transactional
+    public void saveOrder() {
+        // transactional behavior is silently skipped when called via self-invocation
+    }
+}</code></pre>
+<div class="q"><b>Likely question</b>"Why does @Transactional not work when called from within the same class?" — Spring implements annotations like <code>@Transactional</code>, <code>@Async</code>, and <code>@Cacheable</code> via <b>proxies</b>: the container wraps your bean in a proxy object that intercepts calls to add the extra behavior. But <code>this.method()</code> calls the real object directly, never going through the proxy, so the interception never happens. Fix: inject the bean into itself (via <code>@Lazy</code> self-injection) or move the method to another bean.</div>
+
+<h3>2.4 JDK Dynamic Proxy vs CGLIB</h3>
+<table>
+<tr><th></th><th>JDK Dynamic Proxy</th><th>CGLIB</th></tr>
+<tr><td>Requires</td><td>An interface</td><td>No interface — subclasses the actual class</td></tr>
+<tr><td>Used when</td><td>Bean implements at least one interface</td><td>Bean has no interface (Spring Boot defaults to CGLIB for proxying since Boot 2)</td></tr>
+<tr><td>Limitation</td><td>Can only proxy interface methods</td><td>Can't proxy <code>final</code> classes/methods</td></tr>
+</table>
+</section>
+<section class="topic" id="spring-internals">
+<h2>3. Spring Core Internals</h2>
+
+<h3>3.1 BeanFactory vs ApplicationContext</h3>
+<table>
+<tr><th>BeanFactory</th><th>ApplicationContext</th></tr>
+<tr><td>Basic DI container, lazy bean instantiation by default</td><td>Superset of BeanFactory — eager singleton instantiation by default, event publishing, AOP integration, internationalization, environment abstraction</td></tr>
+<tr><td>Rarely used directly today</td><td>What Spring Boot actually uses (<code>ApplicationContext</code> — specifically an auto-configured <code>AnnotationConfigServletWebServerApplicationContext</code> for web apps)</td></tr>
+</table>
+
+<h3>3.2 Bean Lifecycle — Full Sequence</h3>
+<pre><code>1. Container reads bean definitions (from @Component scan or @Bean methods)
+2. Instantiate the bean (constructor called - constructor injection happens here)
+3. Populate properties (setter/field injection happens here)
+4. Aware interfaces invoked if implemented (BeanNameAware, ApplicationContextAware, etc.)
+5. BeanPostProcessor.postProcessBeforeInitialization()
+6. @PostConstruct method invoked
+7. InitializingBean.afterPropertiesSet() (if implemented)
+8. Custom init-method (if configured)
+9. BeanPostProcessor.postProcessAfterInitialization()   &lt;- AOP proxies are typically created HERE
+10. Bean is ready and in use
+11. @PreDestroy invoked on container shutdown
+12. DisposableBean.destroy() (if implemented)</code></pre>
+<div class="q"><b>Likely question</b>"At what point does Spring wrap a bean in an AOP proxy — before or after @PostConstruct?" — After. <code>@PostConstruct</code> runs on the raw bean instance during initialization; the AOP proxy wrapping typically happens in <code>postProcessAfterInitialization</code>, meaning code inside a <code>@PostConstruct</code> method that calls another <code>@Transactional</code> method on the same bean will bypass the proxy (same self-invocation issue as above).</div>
+
+<h3>3.3 Circular Dependency Resolution</h3>
+<pre><code>@Service
+public class AService {
+    private final BService bService;
+    public AService(BService bService) { this.bService = bService; }
+}
+
+@Service
+public class BService {
+    private final AService aService;
+    public BService(AService aService) { this.aService = aService; }
+}
+// Constructor injection circular dependency -&gt; BeanCurrentlyInCreationException at startup</code></pre>
+<div class="q"><b>Likely question</b>"How does Spring resolve circular dependencies, and when does it fail?" — For <b>singleton beans with field/setter injection</b>, Spring can resolve circular dependencies using a three-level cache of early bean references (exposing a not-fully-initialized bean reference to break the cycle). For <b>constructor injection</b>, Spring cannot do this (both constructors need a fully-built object first) and throws <code>BeanCurrentlyInCreationException</code>. The real fix is almost always to <b>redesign</b> — extract shared logic into a third service, or use <code>@Lazy</code> on one of the dependencies as a last resort.</div>
+
+<h3>3.4 Spring AOP Vocabulary</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Aspect</td><td>A module encapsulating cross-cutting behavior (e.g. logging, security, transactions)</td></tr>
+<tr><td>Advice</td><td>The action taken — <code>@Before</code>, <code>@After</code>, <code>@Around</code>, <code>@AfterReturning</code>, <code>@AfterThrowing</code></td></tr>
+<tr><td>Pointcut</td><td>An expression that selects which join points an advice applies to</td></tr>
+<tr><td>Join point</td><td>A point during execution where advice can be applied (in Spring AOP, always a method execution)</td></tr>
+<tr><td>Weaving</td><td>The process of linking aspects into the target code (Spring does this at runtime via proxies, not compile-time)</td></tr>
+</table>
+<pre><code>@Aspect
+@Component
+public class LoggingAspect {
+
+    @Around("@annotation(com.example.demo.LogExecutionTime)")
+    public Object logTime(ProceedingJoinPoint joinPoint) throws Throwable {
+        long start = System.currentTimeMillis();
+        Object result = joinPoint.proceed();       // actually invokes the real method
+        long duration = System.currentTimeMillis() - start;
+        System.out.println(joinPoint.getSignature() + " took " + duration + "ms");
+        return result;
+    }
+}</code></pre>
+</section>
+
+<section class="topic" id="sb-internals">
+<h2>4. Spring Boot Internals</h2>
+
+<h3>4.1 How Auto-Configuration Actually Works</h3>
+<p><code>@EnableAutoConfiguration</code> triggers Spring Boot to read <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> (in older Boot versions, <code>spring.factories</code>) from every jar on the classpath — a list of <code>@Configuration</code> classes that <b>might</b> apply. Each one is guarded by <code>@Conditional</code> annotations that decide whether it actually activates.</p>
+<table>
+<tr><th>Conditional Annotation</th><th>Activates when...</th></tr>
+<tr><td>@ConditionalOnClass</td><td>A specific class is present on the classpath (e.g. auto-configure a DataSource only if a JDBC driver is present)</td></tr>
+<tr><td>@ConditionalOnMissingBean</td><td>No bean of that type has already been defined by the user (lets you override any auto-configured bean by defining your own)</td></tr>
+<tr><td>@ConditionalOnProperty</td><td>A specific property is set to a specific value in application.properties</td></tr>
+<tr><td>@ConditionalOnWebApplication</td><td>The app is a web application (vs a plain CLI batch app)</td></tr>
+</table>
+<div class="q"><b>Likely question</b>"How would you override a Spring Boot auto-configured bean, e.g. provide your own ObjectMapper?" — Just declare your own <code>@Bean</code> of that type in a <code>@Configuration</code> class. Auto-configuration classes are guarded with <code>@ConditionalOnMissingBean</code>, so your explicit bean takes precedence and the default is skipped entirely.</div>
+
+<h3>4.2 Embedded Server Startup</h3>
+<p><code>spring-boot-starter-web</code> includes an embedded Tomcat by default. <code>SpringApplication.run()</code> creates the <code>ApplicationContext</code>, refreshes it (triggering the whole bean lifecycle), then starts the embedded servlet container, binding it to <code>server.port</code>.</p>
+
+<h3>4.3 spring-boot-starter-parent / dependency management</h3>
+<p>The parent POM's <code>&lt;dependencyManagement&gt;</code> section pins compatible versions for the entire Spring ecosystem (Spring Framework, Jackson, Hibernate, Tomcat, etc.) — this is why you normally never specify a version for a starter; mismatched versions across the stack are one of the most common sources of hard-to-debug runtime errors.</p>
+
+<h3>4.4 Externalized Configuration Precedence (highest to lowest, abbreviated)</h3>
+<pre><code>1. Command-line arguments                (--server.port=9090)
+2. Java system properties                (-Dserver.port=9090)
+3. OS environment variables               (SERVER_PORT=9090)
+4. application-{profile}.properties       (profile-specific overrides)
+5. application.properties                 (base config)
+6. @PropertySource annotated sources
+7. Default properties</code></pre>
+</section>
+<section class="topic" id="rest-design">
+<h2>5. REST API Design — What Experienced Devs Are Expected to Know</h2>
+
+<h3>5.1 Idempotency</h3>
+<p>An operation is <b>idempotent</b> if calling it multiple times has the same effect as calling it once.</p>
+<table>
+<tr><th>Method</th><th>Idempotent?</th><th>Safe (no side effects)?</th></tr>
+<tr><td>GET</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>PUT</td><td>Yes</td><td>No</td></tr>
+<tr><td>DELETE</td><td>Yes (deleting twice = still deleted)</td><td>No</td></tr>
+<tr><td>POST</td><td>No</td><td>No</td></tr>
+<tr><td>PATCH</td><td>Not guaranteed (depends on implementation)</td><td>No</td></tr>
+</table>
+<div class="q"><b>Likely question</b>"How do you make a POST endpoint (e.g. 'create payment') idempotent, since retries from flaky networks could double-charge a customer?" — Require the client to send a unique <b>Idempotency-Key</b> header. The server persists which keys it has already processed (and their result); a duplicate request with the same key returns the cached original response instead of re-executing the operation.</div>
+
+<h3>5.2 Versioning Strategies</h3>
+<table>
+<tr><th>Strategy</th><th>Example</th><th>Trade-off</th></tr>
+<tr><td>URI versioning</td><td><code>/api/v1/orders</code></td><td>Simple, visible, but "pollutes" the URI; most widely used in practice</td></tr>
+<tr><td>Header versioning</td><td><code>Accept: application/vnd.company.v2+json</code></td><td>Clean URIs but harder to test/discover</td></tr>
+<tr><td>Query param</td><td><code>/api/orders?version=2</code></td><td>Easy but easy to omit/misuse accidentally</td></tr>
+</table>
+
+<h3>5.3 Pagination, Filtering, Sorting</h3>
+<pre><code>GET /api/products?page=0&size=20&sort=price,desc&category=ELECTRONICS&minPrice=1000</code></pre>
+<pre><code>@GetMapping
+public ResponseEntity&lt;Page&lt;ProductResponse&gt;&gt; search(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "id,asc") String[] sort,
+        @RequestParam(required = false) String category,
+        @RequestParam(required = false) Double minPrice) {
+
+    Sort.Direction direction = sort[1].equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+    Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sort[0]));
+
+    Page&lt;Product&gt; result = productService.search(category, minPrice, pageable);
+    return ResponseEntity.ok(result.map(ProductResponse::from));
+}</code></pre>
+
+<h3>5.4 HATEOAS (Hypermedia)</h3>
+<p>Rarely used in typical internal APIs, but interviewers ask about it to test REST maturity awareness. HATEOAS embeds navigable links in responses so clients don't hard-code URLs.</p>
+<pre><code>{
+  "id": 501,
+  "status": "CONFIRMED",
+  "_links": {
+    "self": { "href": "/api/orders/501" },
+    "cancel": { "href": "/api/orders/501/cancel" }
+  }
+}</code></pre>
+
+<h3>5.5 Statelessness</h3>
+<div class="q"><b>Likely question</b>"Why must REST APIs be stateless, and how does that shape authentication design?" — Each request must contain all information needed to process it; the server holds no client session state between requests. This is why JWT (a self-contained, signed token sent with every request) fits REST much better than server-side session storage — it enables horizontal scaling since any server instance can validate any request without shared session state.</div>
+
+<h3>5.6 Content Negotiation</h3>
+<pre><code>@GetMapping(value = "/{id}", produces = { MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE })
+public ResponseEntity&lt;Product&gt; getById(@PathVariable Long id) { ... }
+// Client sends: Accept: application/xml  -&gt; Spring serializes the same object to XML instead of JSON</code></pre>
+
+<h3>5.7 API Documentation — OpenAPI/Swagger</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+    &lt;artifactId&gt;springdoc-openapi-starter-webmvc-ui&lt;/artifactId&gt;
+    &lt;version&gt;2.5.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>@Operation(summary = "Get a product by ID")
+@ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Found"),
+    @ApiResponse(responseCode = "404", description = "Not found")
+})
+@GetMapping("/{id}")
+public ResponseEntity&lt;ProductResponse&gt; getById(@PathVariable Long id) { ... }
+// Auto-generates interactive docs at /swagger-ui.html</code></pre>
+
+<h3>5.8 Rate Limiting</h3>
+<p>Typically implemented at the API Gateway layer (e.g. Spring Cloud Gateway's <code>RequestRateLimiter</code> filter backed by Redis) rather than in individual services, so the limiting logic is centralized and consistent.</p>
+</section>
+<section class="topic" id="jpa-advanced">
+<h2>6. JPA / Hibernate — Advanced Interview Topics</h2>
+
+<h3>6.1 Entity Lifecycle States</h3>
+<table>
+<tr><th>State</th><th>Meaning</th></tr>
+<tr><td>Transient</td><td>A plain <code>new Entity()</code> — not associated with any persistence context, no DB row</td></tr>
+<tr><td>Persistent (Managed)</td><td>Associated with an active persistence context (EntityManager); changes are auto-tracked (dirty checking) and flushed to the DB at transaction commit/flush</td></tr>
+<tr><td>Detached</td><td>Was persistent, but the persistence context is closed (e.g. after the transaction ends) — changes are no longer tracked</td></tr>
+<tr><td>Removed</td><td>Marked for deletion, removed from the DB at flush time</td></tr>
+</table>
+<div class="q"><b>Likely question</b>"What is 'dirty checking' in Hibernate?" — Within an active transaction, Hibernate keeps a snapshot of each managed entity's state when it's loaded. At flush time (commit, or explicit flush), it compares the current in-memory state to the snapshot and generates UPDATE statements automatically for any changed fields — you never need to call <code>save()</code> again after modifying a managed entity's setters inside a transaction.</div>
+
+<h3>6.2 N+1 Problem — Identify &amp; Fix</h3>
+<pre><code>// N+1 problem: 1 query for departments + N queries (one per department) for employees
+List&lt;Department&gt; departments = departmentRepository.findAll();
+for (Department d : departments) {
+    System.out.println(d.getEmployees().size());   // triggers a lazy-load query EACH iteration
+}</code></pre>
+<table>
+<tr><th>Fix</th><th>How</th></tr>
+<tr><td>JOIN FETCH</td><td><code>@Query("SELECT d FROM Department d JOIN FETCH d.employees")</code> — one query, one round trip</td></tr>
+<tr><td>@EntityGraph</td><td><code>@EntityGraph(attributePaths = "employees")</code> on a repository method — declarative fetch plan</td></tr>
+<tr><td>Batch fetching</td><td><code>@BatchSize(size = 20)</code> — groups lazy loads into batched <code>IN (...)</code> queries instead of one-by-one</td></tr>
+<tr><td>DTO projection</td><td>Query only the fields you need directly, skipping entity graphs and lazy loading entirely</td></tr>
+</table>
+
+<h3>6.3 First-Level vs Second-Level Cache</h3>
+<table>
+<tr><th></th><th>First-Level Cache</th><th>Second-Level Cache</th></tr>
+<tr><td>Scope</td><td>Per <code>EntityManager</code>/transaction</td><td>Per <code>SessionFactory</code>, shared across sessions/transactions</td></tr>
+<tr><td>Enabled by default?</td><td>Yes, always on</td><td>No, must be explicitly configured (e.g. with Ehcache/Redis provider)</td></tr>
+<tr><td>Use case</td><td>Avoids duplicate SELECTs for the same entity within one transaction</td><td>Avoids re-querying rarely-changing reference data across requests</td></tr>
+</table>
+
+<h3>6.4 Projections — Fetch Only What You Need</h3>
+<pre><code>// Interface-based projection - Spring generates a proxy backed by the query result
+public interface ProductSummary {
+    String getName();
+    double getPrice();
+}
+
+public interface ProductRepository extends JpaRepository&lt;Product, Long&gt; {
+    List&lt;ProductSummary&gt; findByCategory(Category category);
+}
+
+// DTO-based projection via constructor expression in JPQL
+public interface ProductRepository extends JpaRepository&lt;Product, Long&gt; {
+    @Query("SELECT new com.example.dto.ProductDto(p.id, p.name, p.price) FROM Product p WHERE p.category = :cat")
+    List&lt;ProductDto&gt; findSummariesByCategory(@Param("cat") Category cat);
+}</code></pre>
+
+<h3>6.5 Specifications — Dynamic Queries</h3>
+<pre><code>public interface ProductRepository extends JpaRepository&lt;Product, Long&gt;, JpaSpecificationExecutor&lt;Product&gt; {}
+
+public class ProductSpecifications {
+    public static Specification&lt;Product&gt; hasCategory(Category category) {
+        return (root, query, cb) -&gt; category == null ? null : cb.equal(root.get("category"), category);
+    }
+    public static Specification&lt;Product&gt; priceGreaterThan(Double min) {
+        return (root, query, cb) -&gt; min == null ? null : cb.greaterThan(root.get("price"), min);
+    }
+}
+
+// Usage: combine filters that are only applied if the caller actually provided them
+Specification&lt;Product&gt; spec = Specification
+        .where(ProductSpecifications.hasCategory(category))
+        .and(ProductSpecifications.priceGreaterThan(minPrice));
+List&lt;Product&gt; results = productRepository.findAll(spec);</code></pre>
+<div class="tip"><b>Why this matters</b>Specifications solve the classic "search filters are all optional" problem elegantly — instead of writing a dozen overloaded repository methods for every combination of filters, you compose predicates dynamically based on which parameters are actually present.</div>
+</section>
+
+<section class="topic" id="tx-locking">
+<h2>7. Transactions, Isolation Levels &amp; Locking</h2>
+
+<h3>7.1 ACID Recap</h3>
+<table>
+<tr><th>Property</th><th>Meaning</th></tr>
+<tr><td>Atomicity</td><td>All operations in a transaction succeed, or none do</td></tr>
+<tr><td>Consistency</td><td>A transaction moves the DB from one valid state to another</td></tr>
+<tr><td>Isolation</td><td>Concurrent transactions don't interfere with each other's intermediate states</td></tr>
+<tr><td>Durability</td><td>Once committed, changes survive a crash</td></tr>
+</table>
+
+<h3>7.2 Isolation Levels &amp; the Problems They Prevent</h3>
+<table>
+<tr><th>Level</th><th>Dirty Read</th><th>Non-repeatable Read</th><th>Phantom Read</th></tr>
+<tr><td>READ_UNCOMMITTED</td><td>Possible</td><td>Possible</td><td>Possible</td></tr>
+<tr><td>READ_COMMITTED (most DB default)</td><td>Prevented</td><td>Possible</td><td>Possible</td></tr>
+<tr><td>REPEATABLE_READ</td><td>Prevented</td><td>Prevented</td><td>Possible</td></tr>
+<tr><td>SERIALIZABLE</td><td>Prevented</td><td>Prevented</td><td>Prevented</td></tr>
+</table>
+<pre><code>@Transactional(isolation = Isolation.READ_COMMITTED)
+public void processPayment(Long accountId) { ... }</code></pre>
+<div class="q"><b>Likely question</b>"What's the difference between a dirty read, a non-repeatable read, and a phantom read?" — <b>Dirty read</b>: reading uncommitted changes from another transaction that might later roll back. <b>Non-repeatable read</b>: reading the same row twice in one transaction and getting different values because another transaction committed an update in between. <b>Phantom read</b>: re-running the same query and getting a different set of rows because another transaction inserted/deleted matching rows in between.</div>
+
+<h3>7.3 Optimistic vs Pessimistic Locking</h3>
+<pre><code>// Optimistic locking - assume conflicts are rare, detect them at commit time
+@Entity
+public class Product {
+    @Id private Long id;
+    @Version                   // Hibernate auto-manages this column
+    private int version;
+}
+// Two transactions load version=1. First to commit succeeds and bumps version to 2.
+// Second commit fails with OptimisticLockException because its version (1) is stale.</code></pre>
+<pre><code>// Pessimistic locking - lock the row immediately, others must wait
+@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("SELECT p FROM Product p WHERE p.id = :id")
+Product findByIdForUpdate(@Param("id") Long id);
+// Generates: SELECT ... FOR UPDATE - other transactions block until this one commits/rolls back</code></pre>
+<table>
+<tr><th>Optimistic</th><th>Pessimistic</th></tr>
+<tr><td>Better throughput; no DB locks held</td><td>Guarantees no conflicting writes but reduces concurrency</td></tr>
+<tr><td>Good when conflicts are rare (most web apps)</td><td>Good for high-contention resources (e.g. a shared inventory counter, ticket booking seat)</td></tr>
+<tr><td>Caller must handle <code>OptimisticLockException</code> (usually: retry)</td><td>Risk of deadlocks if lock ordering isn't consistent</td></tr>
+</table>
+
+<h3>7.4 @Transactional Propagation — Practical Scenarios</h3>
+<div class="q"><b>Likely question</b>"You need to log an audit entry that must be saved even if the main transaction rolls back. How?" — Put the audit-logging method in a separate bean/method annotated <code>@Transactional(propagation = Propagation.REQUIRES_NEW)</code>. This suspends the caller's transaction and commits the audit log independently, so it persists regardless of what happens afterward in the original transaction.</div>
+</section>
+<section class="topic" id="microservice-patterns">
+<h2>8. Microservices Patterns — Deep Interview Territory</h2>
+
+<h3>8.1 Circuit Breaker Pattern (Resilience4j)</h3>
+<p>Prevents a failing downstream service from cascading failures upstream — after enough failures, the circuit "opens" and fails fast instead of waiting on timeouts repeatedly.</p>
+<pre><code>@CircuitBreaker(name = "inventoryService", fallbackMethod = "fallbackStock")
+public InventoryResponse checkStock(Long productId) {
+    return inventoryClient.checkStock(productId);
+}
+
+public InventoryResponse fallbackStock(Long productId, Throwable t) {
+    return new InventoryResponse(productId, 0);   // safe degraded response
+}</code></pre>
+<table>
+<tr><th>State</th><th>Behavior</th></tr>
+<tr><td>CLOSED</td><td>Normal operation, requests pass through, failures are counted</td></tr>
+<tr><td>OPEN</td><td>Failure threshold exceeded — requests fail immediately via fallback, no calls made downstream</td></tr>
+<tr><td>HALF_OPEN</td><td>After a wait period, a few trial requests are allowed through to test recovery</td></tr>
+</table>
+
+<h3>8.2 Retry &amp; Timeout Patterns</h3>
+<pre><code>@Retry(name = "inventoryService", fallbackMethod = "fallbackStock")
+@TimeLimiter(name = "inventoryService")
+public CompletableFuture&lt;InventoryResponse&gt; checkStockAsync(Long productId) {
+    return CompletableFuture.supplyAsync(() -&gt; inventoryClient.checkStock(productId));
+}</code></pre>
+<pre><code>resilience4j.retry.instances.inventoryService.max-attempts=3
+resilience4j.retry.instances.inventoryService.wait-duration=500ms
+resilience4j.circuitbreaker.instances.inventoryService.failure-rate-threshold=50
+resilience4j.circuitbreaker.instances.inventoryService.sliding-window-size=10</code></pre>
+<div class="warn"><b>Common trap</b>Blindly retrying non-idempotent operations (like "charge card") can cause duplicate side effects. Combine retries with idempotency keys, and only retry operations that are safe to repeat.</div>
+
+<h3>8.3 Saga Pattern — Distributed Transactions Without 2PC</h3>
+<p>Traditional ACID transactions don't span multiple databases/services. The Saga pattern breaks a business transaction into a sequence of local transactions, each with a corresponding <b>compensating action</b> to undo it if a later step fails.</p>
+<pre><code>1. order-service:      create order (PENDING)
+2. payment-service:    charge customer
+     -&gt; if fails: order-service compensates by marking order CANCELLED
+3. inventory-service:  reserve stock
+     -&gt; if fails: payment-service compensates by refunding, order-service cancels
+4. shipping-service:   schedule shipment
+     -&gt; if all succeed: order-service marks order CONFIRMED</code></pre>
+<table>
+<tr><th>Choreography</th><th>Orchestration</th></tr>
+<tr><td>Each service listens for events and reacts independently (via Kafka) — no central coordinator</td><td>A central orchestrator service explicitly calls each step and handles compensation logic</td></tr>
+<tr><td>Simpler for a few services, harder to trace/debug as complexity grows</td><td>Easier to reason about and monitor, but the orchestrator is a new central component</td></tr>
+</table>
+
+<h3>8.4 Distributed Tracing</h3>
+<p>With requests hopping across many services, you need to trace a single logical request end-to-end. Spring Boot 3 uses <b>Micrometer Tracing</b> (successor to Sleuth) with a backend like Zipkin or Jaeger.</p>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;io.micrometer&lt;/groupId&gt;
+    &lt;artifactId&gt;micrometer-tracing-bridge-brave&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;io.zipkin.reporter2&lt;/groupId&gt;
+    &lt;artifactId&gt;zipkin-reporter-brave&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<p>Every request gets a <b>trace ID</b> (shared across all services it touches) and each hop gets its own <b>span ID</b> — letting you visualize the full call graph and pinpoint which service/hop introduced latency.</p>
+
+<h3>8.5 Idempotency in Distributed Systems</h3>
+<div class="q"><b>Likely question</b>"A Kafka consumer processed a message, updated the DB, but crashed before committing the offset — what happens, and how do you handle it?" — On restart, the consumer re-reads the same message (Kafka guarantees <i>at-least-once</i> delivery by default), so it must be processed idempotently: e.g. check "have I already applied this event ID?" before applying it (store processed event IDs, or make the update itself naturally idempotent, like "set status to X" rather than "increment counter by 1").</div>
+
+<h3>8.6 API Gateway Responsibilities</h3>
+<ul>
+<li>Single entry point / request routing to the correct downstream service</li>
+<li>Centralized authentication (validate JWT once, forward a trusted identity downstream)</li>
+<li>Rate limiting &amp; throttling</li>
+<li>Request/response logging and metrics</li>
+<li>Cross-cutting concerns like CORS, so individual services don't each reimplement it</li>
+</ul>
+</section>
+
+<section class="topic" id="kafka-advanced">
+<h2>9. Kafka — Advanced Interview Topics</h2>
+
+<h3>9.1 Delivery Semantics</h3>
+<table>
+<tr><th>Semantic</th><th>Meaning</th><th>Cost</th></tr>
+<tr><td>At-most-once</td><td>Message might be lost, never duplicated (commit offset before processing)</td><td>Risk of data loss</td></tr>
+<tr><td>At-least-once (Kafka default)</td><td>Message never lost, but might be processed more than once (commit offset after processing)</td><td>Consumers must be idempotent</td></tr>
+<tr><td>Exactly-once</td><td>Message processed exactly once, end-to-end</td><td>Requires transactional producer + consumer, more overhead</td></tr>
+</table>
+<pre><code>spring.kafka.producer.transaction-id-prefix=order-tx-
+spring.kafka.consumer.isolation-level=read_committed</code></pre>
+
+<h3>9.2 Partitioning &amp; Ordering Guarantees</h3>
+<div class="q"><b>Likely question</b>"Does Kafka guarantee global message ordering?" — No — Kafka only guarantees ordering <b>within a single partition</b>. Messages published with the same key always land in the same partition (hashed), so ordering is guaranteed <i>per key</i> (e.g. all events for the same <code>orderId</code>), but not across the entire topic if it has multiple partitions.</div>
+
+<h3>9.3 Consumer Group Rebalancing</h3>
+<p>When a consumer joins/leaves a group (deploy, crash, scale event), Kafka reassigns partitions among the remaining consumers — a "rebalance." During a rebalance, consumption briefly pauses. Poorly tuned rebalances (e.g. slow processing causing session timeouts) can cause repeated, disruptive rebalancing loops.</p>
+<pre><code>spring.kafka.consumer.max-poll-interval-ms=300000   // max time between polls before considered dead
+spring.kafka.consumer.session-timeout-ms=10000</code></pre>
+
+<h3>9.4 Dead Letter Topics</h3>
+<p>Messages that repeatedly fail processing shouldn't block the partition forever — route them to a separate "dead letter" topic for manual inspection/replay.</p>
+<pre><code>@Bean
+public DefaultErrorHandler errorHandler(KafkaTemplate&lt;Object, Object&gt; template) {
+    DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(template,
+        (record, ex) -&gt; new TopicPartition(record.topic() + ".DLT", record.partition()));
+    return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 3));
+}</code></pre>
+
+<h3>9.5 Kafka vs Traditional Message Queues (RabbitMQ)</h3>
+<table>
+<tr><th></th><th>Kafka</th><th>RabbitMQ</th></tr>
+<tr><td>Model</td><td>Durable, replayable log — consumers track their own offset</td><td>Traditional queue — messages typically removed once acknowledged</td></tr>
+<tr><td>Best for</td><td>High-throughput event streaming, event sourcing, multiple independent consumers replaying history</td><td>Complex routing (exchanges/bindings), lower-latency task queues, per-message priority</td></tr>
+<tr><td>Ordering</td><td>Per-partition</td><td>Per-queue (typically FIFO)</td></tr>
+</table>
+</section>
+<section class="topic" id="security-advanced">
+<h2>10. Security — OAuth2 &amp; JWT Internals</h2>
+
+<h3>10.1 JWT Structure</h3>
+<pre><code>header.payload.signature
+
+// header (base64): { "alg": "HS256", "typ": "JWT" }
+// payload (base64): { "sub": "asha", "roles": ["USER"], "iat": 1753430000, "exp": 1753433600 }
+// signature: HMACSHA256(base64(header) + "." + base64(payload), secretKey)</code></pre>
+<div class="warn"><b>Common misconception</b>The payload is only <b>base64-encoded</b>, not encrypted — anyone can decode and read it (try it at jwt.io). Never put sensitive data (passwords, secrets) in a JWT payload. The signature only proves the token wasn't tampered with; it doesn't hide the contents.</div>
+
+<h3>10.2 Access Token vs Refresh Token</h3>
+<table>
+<tr><th>Token</th><th>Lifespan</th><th>Purpose</th></tr>
+<tr><td>Access token</td><td>Short (minutes)</td><td>Sent with every API request; limits damage if leaked/stolen</td></tr>
+<tr><td>Refresh token</td><td>Long (days/weeks), stored securely (httpOnly cookie or secure storage)</td><td>Used only to obtain a new access token without re-entering credentials</td></tr>
+</table>
+
+<h3>10.3 OAuth2 Grant Types</h3>
+<table>
+<tr><th>Grant Type</th><th>Use case</th></tr>
+<tr><td>Authorization Code</td><td>Standard web app login flow (user redirected to an identity provider, then back with a code exchanged for tokens) — most secure, most common</td></tr>
+<tr><td>Client Credentials</td><td>Service-to-service auth with no user involved (machine identity)</td></tr>
+<tr><td>Refresh Token</td><td>Exchanging a refresh token for a new access token</td></tr>
+<tr><td>PKCE extension</td><td>Adds protection to Authorization Code flow for public clients (mobile/SPA apps that can't safely store a client secret)</td></tr>
+</table>
+<div class="q"><b>Likely question</b>"What's the difference between OAuth2 and JWT?" — They solve different problems. <b>OAuth2</b> is an authorization <i>framework</i> (a protocol defining how a client obtains permission to act on a user's behalf). <b>JWT</b> is just a <i>token format</i> — OAuth2 access tokens are often (but don't have to be) implemented as JWTs. You can use JWT without OAuth2 (e.g. your own simple login system), and OAuth2 without JWT (opaque tokens validated via an introspection endpoint).</div>
+
+<h3>10.4 Resource Server Setup (Validating JWTs Issued by an External Identity Provider)</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-oauth2-resource-server&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>spring.security.oauth2.resourceserver.jwt.issuer-uri=https://your-idp.com/</code></pre>
+<pre><code>@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    http.authorizeHttpRequests(auth -&gt; auth.anyRequest().authenticated())
+        .oauth2ResourceServer(oauth2 -&gt; oauth2.jwt(Customizer.withDefaults()));
+    return http.build();
+}
+// Spring automatically fetches the IdP's public keys and validates token signature/expiry</code></pre>
+
+<h3>10.5 CORS vs CSRF — Don't Confuse These</h3>
+<table>
+<tr><th>CORS</th><th>CSRF</th></tr>
+<tr><td>Browser-enforced restriction on cross-origin requests initiated by JavaScript; server must explicitly allow origins</td><td>An attack where a malicious site tricks a logged-in user's browser into making unwanted requests to your site using their existing session cookies</td></tr>
+<tr><td>Config: <code>@CrossOrigin</code> or a global <code>CorsConfigurationSource</code> bean</td><td>Mitigation: CSRF tokens for cookie-based sessions; largely a non-issue for stateless JWT-bearer-token APIs since there's no ambient cookie to hijack</td></tr>
+</table>
+<pre><code>@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration config = new CorsConfiguration();
+    config.setAllowedOrigins(List.of("https://myapp.com"));
+    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+    config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", config);
+    return source;
+}</code></pre>
+</section>
+
+<section class="topic" id="caching">
+<h2>11. Caching (Redis) — Production Patterns</h2>
+
+<h3>11.1 Spring Cache Abstraction</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-data-redis&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-cache&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>@SpringBootApplication
+@EnableCaching
+public class DemoApplication { ... }</code></pre>
+<pre><code>@Service
+public class ProductService {
+
+    @Cacheable(value = "products", key = "#id")
+    public Product findById(Long id) {
+        System.out.println("Hitting the DB for product " + id);   // only prints on cache miss
+        return repository.findById(id).orElseThrow();
+    }
+
+    @CachePut(value = "products", key = "#product.id")
+    public Product update(Product product) {
+        return repository.save(product);   // always runs, then refreshes the cache entry
+    }
+
+    @CacheEvict(value = "products", key = "#id")
+    public void delete(Long id) {
+        repository.deleteById(id);   // removes the stale cache entry
+    }
+}</code></pre>
+
+<h3>11.2 Cache-Aside vs Write-Through</h3>
+<table>
+<tr><th>Cache-Aside (most common)</th><th>Write-Through</th></tr>
+<tr><td>App checks cache first; on miss, reads DB and populates cache</td><td>Writes go to cache and DB together, atomically, in the same operation</td></tr>
+<tr><td>Simple, works with <code>@Cacheable</code> out of the box</td><td>Stronger consistency, but more complex to implement correctly</td></tr>
+</table>
+
+<h3>11.3 Cache Invalidation Strategies</h3>
+<ul>
+<li><b>TTL (time-to-live)</b> — simplest, entries auto-expire after a fixed duration; risk of briefly serving stale data.</li>
+<li><b>Explicit eviction</b> — <code>@CacheEvict</code> on write operations, ensuring the cache is invalidated the moment underlying data changes.</li>
+<li><b>Event-driven invalidation</b> — in a distributed system, publish a Kafka event on update so all service instances evict their local caches consistently.</li>
+</ul>
+<div class="q"><b>Likely question</b>"What's the hardest problem in caching?" — Classic answer: "cache invalidation and naming things." In practice: keeping cached data consistent with the source of truth across multiple app instances, deciding TTLs that balance freshness against DB load, and avoiding a "thundering herd" (many requests missing the cache simultaneously and hammering the DB) when a popular key expires.</div>
+</section>
+<section class="topic" id="testing-advanced">
+<h2>12. Testing Strategy at an Experienced Level</h2>
+
+<h3>12.1 The Test Pyramid</h3>
+<pre><code>        /\
+       /E2E\          &lt;- few: full system, browser/API, slow, brittle
+      /------\
+     /  Integ  \      &lt;- some: @SpringBootTest, real DB via Testcontainers
+    /------------\
+   /   Unit Tests  \  &lt;- many: fast, isolated, Mockito-based
+  /------------------\</code></pre>
+
+<h3>12.2 Testcontainers — Real Databases in Tests, No Mocking Needed</h3>
+<p>Instead of mocking the database or relying on fragile in-memory substitutes like H2 (which can behave subtly differently from real MySQL/Postgres), Testcontainers spins up a real, disposable Docker container for integration tests.</p>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
+    &lt;artifactId&gt;postgresql&lt;/artifactId&gt;
+    &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>@SpringBootTest
+@Testcontainers
+class ProductRepositoryIntegrationTest {
+
+    @Container
+    static PostgreSQLContainer&lt;?&gt; postgres = new PostgreSQLContainer&lt;&gt;("postgres:16-alpine");
+
+    @DynamicPropertySource
+    static void configureProps(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Autowired
+    private ProductRepository repository;
+
+    @Test
+    void savesAndRetrievesProduct() {
+        Product saved = repository.save(new Product("Laptop", 55000));
+        assertTrue(repository.findById(saved.getId()).isPresent());
+    }
+}</code></pre>
+<div class="tip"><b>Why this matters for interviews</b>Mentioning Testcontainers signals you've worked on real production systems — it's become the industry-standard way to write trustworthy integration tests against real databases, message brokers (Kafka), and caches (Redis) in CI pipelines.</div>
+
+<h3>12.3 Mocking External Services in Tests</h3>
+<pre><code>// Mocking a FeignClient dependency
+@MockBean
+private InventoryClient inventoryClient;
+
+@Test
+void rejectsOrderWhenOutOfStock() {
+    when(inventoryClient.checkStock(1L)).thenReturn(new InventoryResponse(1L, 0));
+
+    assertThrows(IllegalStateException.class, () -&gt; orderService.placeOrder(new CreateOrderRequest(1L, 5)));
+}</code></pre>
+
+<h3>12.4 Contract Testing (Pact)</h3>
+<p>In microservices, integration tests that spin up every dependent service are slow and brittle. <b>Consumer-driven contract testing</b> lets the consumer (e.g. order-service) define an expected contract for a provider (inventory-service); the provider then verifies it still satisfies that contract independently — catching breaking API changes without needing both services running together.</p>
+</section>
+
+<section class="topic" id="performance">
+<h2>13. Performance &amp; JVM Tuning</h2>
+
+<h3>13.1 Connection Pooling (HikariCP)</h3>
+<pre><code>spring.datasource.hikari.maximum-pool-size=20
+spring.datasource.hikari.minimum-idle=5
+spring.datasource.hikari.connection-timeout=30000
+spring.datasource.hikari.idle-timeout=600000</code></pre>
+<div class="q"><b>Likely question</b>"How do you size a connection pool?" — Rule of thumb (from HikariCP's own guidance): pool size should be roughly <code>((core_count * 2) + effective_spindle_count)</code> for the DB server, NOT an arbitrarily large number. Oversized pools cause context-switching overhead and contention on the DB side; the bottleneck is almost always the DB, not the app.</div>
+
+<h3>13.2 JVM Tuning Flags You Should Recognize</h3>
+<table>
+<tr><th>Flag</th><th>Purpose</th></tr>
+<tr><td>-Xms / -Xmx</td><td>Initial / max heap size (set equal in production to avoid resize pauses)</td></tr>
+<tr><td>-XX:+UseG1GC</td><td>Use the G1 garbage collector</td></tr>
+<tr><td>-XX:MaxGCPauseMillis</td><td>Target max GC pause time (G1 tries to honor this)</td></tr>
+<tr><td>-XX:+HeapDumpOnOutOfMemoryError</td><td>Auto-capture a heap dump on OOM for post-mortem analysis</td></tr>
+</table>
+
+<h3>13.3 Common Performance Anti-Patterns to Call Out</h3>
+<ul>
+<li>N+1 queries (see JPA section) — the single most common real-world Spring Boot performance bug.</li>
+<li>Loading entire tables into memory instead of paginating.</li>
+<li>Synchronous blocking calls to slow downstream services without timeouts (a slow dependency can exhaust the whole thread pool).</li>
+<li>Missing DB indexes on frequently-filtered/joined columns.</li>
+<li>Not caching read-heavy, rarely-changing reference data.</li>
+<li>Doing expensive work inside a <code>@Transactional</code> method, holding a DB connection open longer than necessary.</li>
+</ul>
+
+<h3>13.4 Async Processing for Throughput</h3>
+<pre><code>@Async
+public CompletableFuture&lt;Void&gt; sendWelcomeEmail(String email) {
+    emailClient.send(email, "Welcome!");
+    return CompletableFuture.completedFuture(null);
+}
+// Caller isn't blocked waiting for the email provider's response</code></pre>
+<pre><code>@Configuration
+@EnableAsync
+public class AsyncConfig {
+    @Bean(name = "taskExecutor")
+    public Executor taskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(5);
+        executor.setMaxPoolSize(10);
+        executor.setQueueCapacity(50);
+        executor.initialize();
+        return executor;
+    }
+}</code></pre>
+</section>
+
+<section class="topic" id="system-design">
+<h2>14. System Design &amp; Scenario-Based Questions</h2>
+<p>Experienced-level interviews often include an open-ended design discussion. Structure your answer: <b>clarify requirements → high-level components → data model → API design → scaling/failure considerations.</b></p>
+
+<ul class="qlist">
+<li><b>Design a URL shortener.</b> Key points: base62 encoding vs hashing for short codes, read-heavy workload so cache aggressively, handle collisions, consider a distributed ID generator (e.g. Snowflake) if sharding the DB.</li>
+<li><b>Design a rate limiter.</b> Key points: token bucket vs sliding window algorithm, where to enforce it (gateway vs per-service), storing counters in Redis for a shared, distributed limiter across instances.</li>
+<li><b>Design an order processing system that must never lose an order, even if downstream services are down.</b> Key points: persist the order locally first (source of truth), then publish an event to Kafka for downstream processing (outbox pattern to guarantee the DB write and event publish are atomic).</li>
+<li><b>How would you scale a Spring Boot service to handle 10x traffic?</b> Key points: stateless services behind a load balancer, externalize session state (or avoid it via JWT), read replicas/caching for the DB, async processing for non-critical-path work, horizontal pod autoscaling.</li>
+<li><b>How do you ensure exactly-once processing of a payment event from Kafka?</b> Key points: idempotency key/processed-event table, or Kafka transactional producer + consumer with <code>read_committed</code> isolation.</li>
+<li><b>How would you migrate a monolith to microservices without downtime?</b> Key points: strangler fig pattern — incrementally peel off bounded contexts behind a facade/gateway, keep the monolith as fallback until each new service is proven, avoid a risky big-bang rewrite.</li>
+<li><b>Two services both need to update related data consistently, but each owns its own database. How?</b> Key points: this is exactly the Saga pattern problem — no single ACID transaction spans both, so compensating actions coordinate eventual consistency instead.</li>
+</ul>
+
+<h3>14.1 The Outbox Pattern (frequently probed in depth)</h3>
+<p>Problem: if you save an order to the DB and then separately publish a Kafka event, a crash between the two steps causes an order with no event (or an event with no order) — an inconsistency.</p>
+<pre><code>@Transactional
+public Order placeOrder(CreateOrderRequest request) {
+    Order order = orderRepository.save(new Order(request));
+
+    // write the "event to publish" into an outbox TABLE, in the SAME transaction/commit as the order
+    outboxRepository.save(new OutboxEvent("ORDER_PLACED", toJson(order)));
+
+    return order;
+    // a separate poller/CDC process reads unpublished outbox rows and publishes them to Kafka,
+    // marking them published only after a successful send - guaranteeing atomicity between
+    // the DB write and the eventual event publish
+}</code></pre>
+</section>
+
+<section class="topic" id="quickfire">
+<h2>15. Quick-Fire Q&amp;A Bank</h2>
+<ul class="qlist">
+<li><b>Q: Why constructor injection over field injection?</b> Immutability (final fields), explicit required dependencies, testable without Spring/reflection, fails fast at startup if a dependency is missing.</li>
+<li><b>Q: Difference between @Component, @Service, @Repository?</b> Functionally similar (all register a bean); @Repository additionally enables persistence exception translation; the distinction is mostly semantic/documentation for other developers and some AOP pointcuts target them specifically.</li>
+<li><b>Q: What does @Transactional's readOnly=true do?</b> Hints to the persistence provider/DB driver that no writes will occur, enabling optimizations (e.g. skipping dirty checking, using a read replica) — it is a performance hint, not a hard enforcement in all drivers.</li>
+<li><b>Q: How does Spring Boot decide which embedded server to use?</b> Whichever server dependency is on the classpath (Tomcat by default via spring-boot-starter-web; swap in Jetty/Undertow by excluding Tomcat and adding the alternative starter).</li>
+<li><b>Q: What's the difference between @RequestParam and @PathVariable?</b> Path variable is part of the URL path structure (identifies a specific resource, e.g. /orders/5); request param is a query string key-value pair (used for optional filters/pagination).</li>
+<li><b>Q: When would you choose WebFlux (reactive) over Spring MVC?</b> High-concurrency I/O-bound workloads (many slow downstream calls) where non-blocking I/O lets a small thread pool handle far more concurrent requests than the traditional one-thread-per-request MVC model; the trade-off is a steeper learning curve (reactive streams, backpressure) and the whole call chain must stay non-blocking to benefit.</li>
+<li><b>Q: What happens if two @Transactional methods on the same bean call each other?</b> Same self-invocation proxy issue — the inner call bypasses the transactional proxy entirely and just runs as a plain method call within whatever transaction (if any) the outer method already started.</li>
+<li><b>Q: How do you handle a long-running request without blocking the client?</b> Return 202 Accepted immediately with a resource/status URL the client can poll, process asynchronously (queue/Kafka/@Async), and update status when complete — the standard async-request-reply pattern.</li>
+<li><b>Q: What's the difference between @MockBean and @Mock?</b> <code>@Mock</code> (plain Mockito) creates a mock with no Spring context involvement, used in pure unit tests. <code>@MockBean</code> replaces a real bean in the Spring <code>ApplicationContext</code> with a mock, used in slice/integration tests (@WebMvcTest, @SpringBootTest).</li>
+<li><b>Q: How do you prevent a slow downstream call from exhausting your thread pool?</b> Set explicit connect/read timeouts on the HTTP client, wrap the call in a circuit breaker/bulkhead (Resilience4j) to isolate failures, and size thread pools deliberately rather than relying on defaults.</li>
+</ul>
+</section>
+<section class="topic" id="layer-controller">
+<h2>16. Controller Layer — Industry-Standard Patterns</h2>
+<p>A production controller is deliberately "thin" — it should only handle HTTP concerns (mapping, status codes, validation trigger) and delegate everything else to the service layer. If you find business logic (if/else chains about business rules, DB calls) inside a controller, that's a code smell interviewers will flag.</p>
+
+<h3>16.1 The Anatomy of a Production Controller</h3>
+<pre><code>@RestController
+@RequestMapping("/api/v1/products")
+@RequiredArgsConstructor              // Lombok - generates constructor for final fields (constructor injection)
+@Validated                            // enables validation on @RequestParam/@PathVariable, not just @RequestBody
+@Slf4j                                // Lombok - injects a 'log' field
+public class ProductController {
+
+    private final ProductService productService;   // depend on an INTERFACE where reasonable, not an impl
+
+    @GetMapping
+    public ResponseEntity&lt;PagedResponse&lt;ProductResponse&gt;&gt; getAll(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Max(100) int size,
+            @RequestParam(required = false) String category) {
+
+        log.debug("Fetching products page={} size={} category={}", page, size, category);
+        Page&lt;ProductResponse&gt; result = productService.findAll(page, size, category);
+        return ResponseEntity.ok(PagedResponse.from(result));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity&lt;ProductResponse&gt; getById(@PathVariable Long id) {
+        return ResponseEntity.ok(productService.findByIdOrThrow(id));   // service throws, global handler catches
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;ProductResponse&gt; create(@Valid @RequestBody CreateProductRequest request) {
+        ProductResponse created = productService.create(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}").buildAndExpand(created.id()).toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity&lt;ProductResponse&gt; update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest request) {
+        return ResponseEntity.ok(productService.update(id, request));
+    }
+
+    @PatchMapping("/{id}/price")
+    public ResponseEntity&lt;ProductResponse&gt; updatePrice(@PathVariable Long id, @Valid @RequestBody UpdatePriceRequest request) {
+        return ResponseEntity.ok(productService.updatePrice(id, request.price()));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity&lt;Void&gt; delete(@PathVariable Long id) {
+        productService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}</code></pre>
+
+<h3>16.2 Key Industry Practices in the Controller Layer</h3>
+<table>
+<tr><th>Practice</th><th>Why</th></tr>
+<tr><td>Constructor injection via <code>@RequiredArgsConstructor</code> (Lombok)</td><td>Removes boilerplate constructor code while keeping fields final and immutable</td></tr>
+<tr><td>Never accept/return JPA entities directly</td><td>Decouples the API contract from the DB schema; prevents accidentally leaking internal fields (password hashes, audit columns) or lazy-loading exceptions when Jackson tries to serialize an uninitialized proxy</td></tr>
+<tr><td>Always use <code>@Valid</code> + DTO validation annotations</td><td>Rejects malformed input before it reaches business logic — fail fast, at the edge</td></tr>
+<tr><td><code>ResponseEntity&lt;T&gt;</code> everywhere status/headers can vary</td><td>Explicit, intentional HTTP semantics per branch (see the dedicated ResponseEntity section from your Java/Spring notes)</td></tr>
+<tr><td>Let exceptions propagate to a global <code>@RestControllerAdvice</code></td><td>No repeated try/catch boilerplate; consistent error response shape across the whole API</td></tr>
+<tr><td>Versioned base path (<code>/api/v1/...</code>)</td><td>Allows introducing breaking changes in <code>/api/v2/...</code> without breaking existing clients</td></tr>
+<tr><td>Pagination via <code>Page&lt;T&gt;</code>/custom wrapper, never return unbounded lists</td><td>Prevents accidentally returning millions of rows and crippling the DB/network</td></tr>
+<tr><td>Logging at DEBUG for request details, INFO for key business events (usually in the service, not controller)</td><td>Observability without noisy production logs</td></tr>
+</table>
+
+<h3>16.3 A Standard Wrapper for Paged Responses</h3>
+<pre><code>public record PagedResponse&lt;T&gt;(
+    List&lt;T&gt; content,
+    int page,
+    int size,
+    long totalElements,
+    int totalPages
+) {
+    public static &lt;T&gt; PagedResponse&lt;T&gt; from(Page&lt;T&gt; page) {
+        return new PagedResponse&lt;&gt;(
+            page.getContent(), page.getNumber(), page.getSize(),
+            page.getTotalElements(), page.getTotalPages());
+    }
+}</code></pre>
+
+<h3>16.4 Common Controller-Level Annotations Reference</h3>
+<table>
+<tr><th>Annotation</th><th>Purpose</th></tr>
+<tr><td>@RestController</td><td>Combines @Controller + @ResponseBody</td></tr>
+<tr><td>@RequestMapping / @GetMapping etc.</td><td>Route definitions</td></tr>
+<tr><td>@Valid</td><td>Triggers Bean Validation on the annotated parameter</td></tr>
+<tr><td>@Validated</td><td>Class-level, enables validation on simple params (not just @RequestBody) and supports validation groups</td></tr>
+<tr><td>@PreAuthorize</td><td>Method-level authorization check (Spring Security)</td></tr>
+<tr><td>@CrossOrigin</td><td>Per-controller CORS config (prefer a global CorsConfigurationSource bean in real projects)</td></tr>
+<tr><td>@ResponseStatus</td><td>Sets a default status code on an exception class or handler method</td></tr>
+</table>
+</section>
+<section class="topic" id="layer-service">
+<h2>17. Service Layer — Industry-Standard Patterns</h2>
+<p>The service layer owns business logic, orchestration across repositories/external calls, and transaction boundaries. Interface + implementation separation is common in larger codebases (eases testing and swapping implementations), though many modern teams skip the interface for simple CRUD services and add one only when there's a real need (multiple implementations, or a public module boundary).</p>
+
+<h3>17.1 Interface + Implementation Pattern</h3>
+<pre><code>public interface ProductService {
+    Page&lt;ProductResponse&gt; findAll(int page, int size, String category);
+    ProductResponse findByIdOrThrow(Long id);
+    ProductResponse create(CreateProductRequest request);
+    ProductResponse update(Long id, UpdateProductRequest request);
+    void delete(Long id);
+}</code></pre>
+<pre><code>@Service
+@RequiredArgsConstructor
+@Slf4j
+public class ProductServiceImpl implements ProductService {
+
+    private final ProductRepository productRepository;
+    private final ProductMapper productMapper;             // MapStruct-generated mapper
+    private final ApplicationEventPublisher eventPublisher; // for decoupled side effects
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page&lt;ProductResponse&gt; findAll(int page, int size, String category) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+        Specification&lt;Product&gt; spec = ProductSpecifications.hasCategory(category);
+        return productRepository.findAll(spec, pageable).map(productMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProductResponse findByIdOrThrow(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -&gt; new ResourceNotFoundException("Product", id));
+        return productMapper.toResponse(product);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponse create(CreateProductRequest request) {
+        if (productRepository.existsBySku(request.sku())) {
+            throw new DuplicateResourceException("SKU already exists: " + request.sku());
+        }
+        Product product = productMapper.toEntity(request);
+        Product saved = productRepository.save(product);
+
+        log.info("Product created: id={} sku={}", saved.getId(), saved.getSku());
+        eventPublisher.publishEvent(new ProductCreatedEvent(saved.getId()));  // decoupled side effects
+
+        return productMapper.toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponse update(Long id, UpdateProductRequest request) {
+        Product existing = productRepository.findById(id)
+                .orElseThrow(() -&gt; new ResourceNotFoundException("Product", id));
+
+        productMapper.updateEntityFromRequest(request, existing);   // MapStruct partial update
+        return productMapper.toResponse(productRepository.save(existing));
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        if (!productRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Product", id);
+        }
+        productRepository.deleteById(id);
+        log.info("Product deleted: id={}", id);
+    }
+}</code></pre>
+
+<h3>17.2 Key Industry Practices in the Service Layer</h3>
+<table>
+<tr><th>Practice</th><th>Why</th></tr>
+<tr><td><code>@Transactional</code> at the service method level (not controller, not repository)</td><td>The service defines the actual "unit of work" — one business operation, one transaction</td></tr>
+<tr><td><code>@Transactional(readOnly = true)</code> for pure reads</td><td>Performance hint to Hibernate/the driver; also documents intent clearly</td></tr>
+<tr><td>Throw specific custom exceptions (never generic <code>RuntimeException</code>)</td><td>Lets the global exception handler map each one to the correct HTTP status precisely</td></tr>
+<tr><td>Use <code>ApplicationEventPublisher</code> for decoupled side effects (e.g. send email after signup)</td><td>Keeps the core transaction focused; listeners can run <code>@TransactionalEventListener(phase = AFTER_COMMIT)</code> so side effects only fire after a successful commit</td></tr>
+<tr><td>Delegate object mapping to MapStruct, not hand-written mapping code scattered everywhere</td><td>Eliminates repetitive, error-prone entity&lt;-&gt;DTO conversion code and keeps it centralized/testable</td></tr>
+<tr><td>Business validation (uniqueness, state transitions) lives in the service, not the controller</td><td>Format validation (@NotBlank etc.) is a DTO/controller concern; business rule validation needs DB/state access, which belongs in the service</td></tr>
+<tr><td>Keep external calls (Feign, Kafka publish) inside the same transactional method carefully</td><td>Be deliberate: publishing a Kafka event mid-transaction that later rolls back can cause the classic "ghost event" bug — prefer the outbox pattern or an AFTER_COMMIT listener for this</td></tr>
+</table>
+
+<h3>17.3 Decoupled Side Effects via Application Events</h3>
+<pre><code>public record ProductCreatedEvent(Long productId) {}
+
+@Component
+@RequiredArgsConstructor
+public class ProductCreatedListener {
+
+    private final NotificationService notificationService;
+
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onProductCreated(ProductCreatedEvent event) {
+        // runs only if/after the original transaction actually committed successfully
+        notificationService.notifyCatalogTeam(event.productId());
+    }
+}</code></pre>
+
+<h3>17.4 Retry &amp; Resilience at the Service Boundary</h3>
+<pre><code>@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final InventoryClient inventoryClient;
+
+    @CircuitBreaker(name = "inventoryService", fallbackMethod = "fallbackCheckStock")
+    @Retry(name = "inventoryService")
+    public InventoryResponse checkStock(Long productId) {
+        return inventoryClient.checkStock(productId);
+    }
+
+    private InventoryResponse fallbackCheckStock(Long productId, Throwable t) {
+        log.warn("Inventory service unavailable, using fallback for product {}", productId, t);
+        return new InventoryResponse(productId, 0);
+    }
+}</code></pre>
+
+<h3>17.5 Builder Pattern for Complex Object Construction</h3>
+<pre><code>Order order = Order.builder()
+        .customerId(customerId)
+        .status(OrderStatus.PENDING)
+        .items(orderItems)
+        .totalAmount(calculateTotal(orderItems))
+        .createdAt(LocalDateTime.now())
+        .build();
+// Lombok's @Builder on the Order class generates this fluent API automatically</code></pre>
+</section>
+<section class="topic" id="layer-repository">
+<h2>18. Repository Layer — Industry-Standard Patterns</h2>
+
+<h3>18.1 The Standard Repository Interface</h3>
+<pre><code>public interface ProductRepository extends JpaRepository&lt;Product, Long&gt;, JpaSpecificationExecutor&lt;Product&gt; {
+
+    // Derived query methods - Spring Data generates the implementation
+    Optional&lt;Product&gt; findBySku(String sku);
+    boolean existsBySku(String sku);
+    List&lt;Product&gt; findByCategoryAndActiveTrue(Category category);
+
+    // Custom JPQL for anything derivation can't express cleanly
+    @Query("SELECT p FROM Product p WHERE p.stock &lt; p.reorderThreshold")
+    List&lt;Product&gt; findProductsNeedingReorder();
+
+    // Bulk update - more efficient than loading + saving each entity individually
+    @Modifying
+    @Query("UPDATE Product p SET p.active = false WHERE p.discontinuedDate &lt; :cutoff")
+    int deactivateDiscontinuedProducts(@Param("cutoff") LocalDate cutoff);
+
+    // Native query when you need DB-specific SQL features
+    @Query(value = "SELECT * FROM products WHERE MATCH(name) AGAINST(:term)", nativeQuery = true)
+    List&lt;Product&gt; fullTextSearch(@Param("term") String term);
+}</code></pre>
+
+<h3>18.2 Key Industry Practices in the Repository Layer</h3>
+<table>
+<tr><th>Practice</th><th>Why</th></tr>
+<tr><td>Prefer derived query methods for simple lookups</td><td>Zero implementation code, self-documenting method names</td></tr>
+<tr><td>Use <code>Specification</code> for dynamic/optional-filter search endpoints</td><td>Avoids an explosion of overloaded finder methods for every filter combination</td></tr>
+<tr><td>Use DTO/interface projections for read-heavy list endpoints</td><td>Avoids loading full entity graphs (and their lazy associations) just to display a summary list</td></tr>
+<tr><td><code>@Modifying</code> + JPQL bulk updates for mass changes</td><td>Runs as a single UPDATE statement in the DB instead of loading N entities into memory and saving each</td></tr>
+<tr><td>Keep native SQL to a minimum, isolated behind clear methods</td><td>Native queries bypass JPQL's DB portability and entity-graph awareness — use only when JPQL genuinely can't do it (full-text search, DB-specific functions)</td></tr>
+<tr><td>Add DB indexes matching your most common derived queries</td><td>A <code>findByEmail</code> repository method is only fast if <code>email</code> is actually indexed at the DB level — Spring Data doesn't create indexes for you</td></tr>
+</table>
+
+<h3>18.3 Avoiding N+1 at the Repository Level</h3>
+<pre><code>public interface DepartmentRepository extends JpaRepository&lt;Department, Long&gt; {
+
+    @EntityGraph(attributePaths = {"employees"})       // declarative fetch plan, no JPQL needed
+    List&lt;Department&gt; findAll();
+
+    @Query("SELECT DISTINCT d FROM Department d JOIN FETCH d.employees WHERE d.id = :id")
+    Optional&lt;Department&gt; findWithEmployeesById(@Param("id") Long id);
+}</code></pre>
+
+<h3>18.4 Auditing Support (Common in Every Real Entity)</h3>
+<pre><code>@Configuration
+@EnableJpaAuditing
+public class JpaAuditingConfig {
+    @Bean
+    public AuditorAware&lt;String&gt; auditorProvider() {
+        return () -&gt; Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
+                .map(Authentication::getName);
+    }
+}</code></pre>
+<pre><code>@MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
+public abstract class Auditable {
+    @CreatedDate
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    private LocalDateTime updatedAt;
+
+    @CreatedBy
+    @Column(updatable = false)
+    private String createdBy;
+
+    @LastModifiedBy
+    private String updatedBy;
+}
+
+@Entity
+public class Product extends Auditable {
+    // inherits createdAt/updatedAt/createdBy/updatedBy automatically
+}</code></pre>
+
+<h3>18.5 Soft Delete Pattern</h3>
+<p>Instead of physically deleting rows (losing history, breaking foreign keys elsewhere), many production systems flag rows as deleted and filter them out by default.</p>
+<pre><code>@Entity
+@SQLDelete(sql = "UPDATE products SET deleted = true WHERE id = ?")   // intercepts delete() calls
+@Where(clause = "deleted = false")                                    // auto-applied to all SELECT queries
+public class Product {
+    @Id private Long id;
+    private boolean deleted = false;
+    // ...
+}</code></pre>
+
+<h3>18.6 Batch Operations for Bulk Inserts</h3>
+<pre><code>spring.jpa.properties.hibernate.jdbc.batch_size=50
+spring.jpa.properties.hibernate.order_inserts=true
+spring.jpa.properties.hibernate.order_updates=true</code></pre>
+<pre><code>// saveAll batches inserts under the hood when batch_size is configured, instead of one round-trip per row
+productRepository.saveAll(largeListOfNewProducts);</code></pre>
+</section>
+<section class="topic" id="layer-model">
+<h2>19. Model / Entity Layer — Industry-Standard Patterns</h2>
+
+<h3>19.1 A Well-Structured Production Entity</h3>
+<pre><code>@Entity
+@Table(name = "products", indexes = {
+    @Index(name = "idx_product_sku", columnList = "sku", unique = true),
+    @Index(name = "idx_product_category", columnList = "category")
+})
+@Getter @Setter                       // Lombok - avoid @Data on entities (see warning below)
+@NoArgsConstructor                    // JPA requires this
+@AllArgsConstructor
+@Builder                              // fluent construction for tests/services
+public class Product extends Auditable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
+    private String name;
+
+    @Column(unique = true, nullable = false)
+    private String sku;
+
+    @Column(nullable = false)
+    private double price;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Category category;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean active = true;
+
+    @Version                            // optimistic locking
+    private int version;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Builder.Default
+    private List&lt;ProductImage&gt; images = new ArrayList&lt;&gt;();
+
+    // helper method to keep both sides of a bidirectional relationship in sync
+    public void addImage(ProductImage image) {
+        images.add(image);
+        image.setProduct(this);
+    }
+}</code></pre>
+
+<h3>19.2 Key Industry Practices in the Model Layer</h3>
+<table>
+<tr><th>Practice</th><th>Why</th></tr>
+<tr><td>Avoid Lombok <code>@Data</code> on entities; use <code>@Getter</code>/<code>@Setter</code> explicitly</td><td><code>@Data</code> generates <code>equals()</code>/<code>hashCode()</code>/<code>toString()</code> that include <b>all</b> fields, including lazy collections — this can trigger unwanted lazy loading, infinite recursion on bidirectional relationships, or broken equality for Hibernate proxies</td></tr>
+<tr><td>Base <code>equals()</code>/<code>hashCode()</code> on the business key (or just the ID, carefully) not all fields</td><td>An entity's identity shouldn't change because a mutable field changed; over-including fields breaks behavior in Sets/Maps as the entity mutates</td></tr>
+<tr><td>Always provide a no-arg constructor</td><td>Required by the JPA spec — Hibernate creates entity instances via reflection before populating fields</td></tr>
+<tr><td>Use <code>@Enumerated(EnumType.STRING)</code>, never the default <code>ORDINAL</code></td><td>Ordinal stores an int matching enum declaration order — reordering/inserting enum constants silently corrupts existing data; STRING is self-documenting and safe to reorder</td></tr>
+<tr><td>Index columns used in WHERE/JOIN clauses via <code>@Table(indexes = ...)</code></td><td>Documents intended DB indexes alongside the entity, keeping schema intent in one place</td></tr>
+<tr><td>Add helper methods for bidirectional relationships (like <code>addImage</code> above)</td><td>Keeps both sides of the relationship consistent; forgetting to set the inverse side is a very common bug</td></tr>
+<tr><td>Extend a common <code>Auditable</code> base for createdAt/updatedAt/createdBy/updatedBy</td><td>Consistent auditing across every entity without repeating fields</td></tr>
+<tr><td>Never expose entities directly from controllers</td><td>See Controller/DTO sections — entities are a persistence concern, not an API contract</td></tr>
+</table>
+
+<h3>19.3 Bidirectional vs Unidirectional Relationships</h3>
+<div class="tip"><b>Default to unidirectional where possible</b>Only add the inverse side (<code>mappedBy</code>) of a relationship if you genuinely need to navigate it from both directions in code. Every bidirectional relationship is another place equals/hashCode/toString/serialization can accidentally cause infinite recursion or unwanted cascading loads.</div>
+</section>
+
+<section class="topic" id="layer-dto">
+<h2>20. DTO &amp; Mapper Layer — Industry-Standard Patterns</h2>
+
+<h3>20.1 Separate DTOs per Direction and Purpose</h3>
+<pre><code>// Request DTO for creation - only fields the client should be able to set
+public record CreateProductRequest(
+    @NotBlank String name,
+    @NotBlank String sku,
+    @Positive double price,
+    @NotNull Category category
+) {}
+
+// Request DTO for update - may intentionally differ from create (e.g. no sku change allowed)
+public record UpdateProductRequest(
+    @NotBlank String name,
+    @Positive double price,
+    @NotNull Category category
+) {}
+
+// Response DTO - controls exactly what's exposed to clients, decoupled from the entity
+public record ProductResponse(
+    Long id,
+    String name,
+    String sku,
+    double price,
+    Category category,
+    boolean active,
+    LocalDateTime createdAt
+) {}</code></pre>
+<div class="warn"><b>Why not reuse one DTO for everything?</b>A single shared DTO for create/update/response tends to accumulate optional/nullable fields for each use case, weakens validation (fields required on create might not apply to update), and risks accidentally exposing internal fields (like <code>version</code> or audit columns) to API clients. Purpose-specific DTOs keep each contract precise.</div>
+
+<h3>20.2 MapStruct — Industry-Standard Mapping (Instead of Hand-Written Mapping)</h3>
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.mapstruct&lt;/groupId&gt;
+    &lt;artifactId&gt;mapstruct&lt;/artifactId&gt;
+    &lt;version&gt;1.6.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<pre><code>@Mapper(componentModel = "spring")   // generates a Spring @Component implementation at compile time
+public interface ProductMapper {
+
+    ProductResponse toResponse(Product product);
+
+    Product toEntity(CreateProductRequest request);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    void updateEntityFromRequest(UpdateProductRequest request, @MappingTarget Product product);
+}</code></pre>
+<p>MapStruct generates the actual mapping code at <b>compile time</b> (not via reflection at runtime like some alternatives), so it's fast, type-safe, and any mapping mistakes show up as compiler errors rather than runtime surprises.</p>
+
+<h3>20.3 Why DTOs + Mappers Matter (Interview Framing)</h3>
+<table>
+<tr><th>Concern</th><th>How DTOs solve it</th></tr>
+<tr><td>Security</td><td>Prevents leaking internal-only fields (password hashes, internal notes, audit columns) that exist on the entity but should never reach a client</td></tr>
+<tr><td>Serialization safety</td><td>Avoids Jackson trying to serialize a lazy-loaded Hibernate proxy and throwing a <code>LazyInitializationException</code> outside the transaction</td></tr>
+<tr><td>API stability</td><td>The database schema can evolve independently of the public API contract — renaming/restructuring an entity field doesn't have to break every client</td></tr>
+<tr><td>Validation clarity</td><td>Each DTO can carry exactly the validation rules appropriate to its specific use case</td></tr>
+</table>
+
+<h3>20.4 Validation Groups (Advanced DTO Validation)</h3>
+<pre><code>public interface OnCreate {}
+public interface OnUpdate {}
+
+public record ProductRequest(
+    @Null(groups = OnCreate.class) Long id,             // must be absent on create
+    @NotNull(groups = OnUpdate.class) Long idForUpdate,  // required on update
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}) String name
+) {}
+
+@PostMapping
+public ResponseEntity&lt;ProductResponse&gt; create(@Validated(OnCreate.class) @RequestBody ProductRequest request) { ... }</code></pre>
+<div class="tip"><b>Pragmatic note</b>Validation groups exist but many teams find separate DTOs per operation (as in 20.1) simpler to read and maintain than one shared DTO with conditional group validation — know both, but default to separate DTOs unless there's heavy field overlap with only minor rule differences.</div>
+</section>
+<section class="topic" id="tools-libs">
+<h2>21. Industry-Standard Tooling Cheat Sheet</h2>
+<p>Being able to name and briefly justify these tools signals real production experience beyond textbook Spring Boot.</p>
+
+<table>
+<tr><th>Category</th><th>Tool</th><th>Purpose</th></tr>
+<tr><td>Boilerplate reduction</td><td>Lombok</td><td><code>@Getter/@Setter/@Builder/@RequiredArgsConstructor/@Slf4j</code> — eliminates repetitive code</td></tr>
+<tr><td>Object mapping</td><td>MapStruct</td><td>Compile-time entity &lt;-&gt; DTO mapping (see DTO section)</td></tr>
+<tr><td>DB migrations</td><td>Flyway / Liquibase</td><td>Version-controlled, repeatable schema changes instead of <code>ddl-auto=update</code> in production</td></tr>
+<tr><td>Resilience</td><td>Resilience4j</td><td>Circuit breaker, retry, rate limiter, bulkhead patterns</td></tr>
+<tr><td>Service-to-service calls</td><td>OpenFeign</td><td>Declarative REST clients (see FeignClient section)</td></tr>
+<tr><td>Async messaging</td><td>Apache Kafka / spring-kafka</td><td>Event-driven, decoupled communication</td></tr>
+<tr><td>Caching</td><td>Redis / Spring Cache abstraction</td><td>Distributed, shared cache across service instances</td></tr>
+<tr><td>API docs</td><td>springdoc-openapi (Swagger UI)</td><td>Auto-generated, interactive API documentation</td></tr>
+<tr><td>Integration testing</td><td>Testcontainers</td><td>Real, disposable Docker containers for DB/Kafka/Redis in tests</td></tr>
+<tr><td>Contract testing</td><td>Pact</td><td>Consumer-driven contract verification between microservices</td></tr>
+<tr><td>Observability — metrics</td><td>Micrometer + Prometheus + Grafana</td><td>Expose and visualize app metrics (latency, throughput, error rate)</td></tr>
+<tr><td>Observability — tracing</td><td>Micrometer Tracing + Zipkin/Jaeger</td><td>Distributed request tracing across services</td></tr>
+<tr><td>Observability — logs</td><td>ELK stack (Elasticsearch, Logstash, Kibana) or Loki</td><td>Centralized, searchable logs across all service instances</td></tr>
+<tr><td>Service discovery</td><td>Netflix Eureka / Consul</td><td>Dynamic service registration and lookup</td></tr>
+<tr><td>Centralized config</td><td>Spring Cloud Config Server</td><td>Externalized, Git-backed configuration shared across services</td></tr>
+<tr><td>API Gateway</td><td>Spring Cloud Gateway / Kong</td><td>Single entry point, routing, auth, rate limiting</td></tr>
+<tr><td>Containerization</td><td>Docker + docker-compose</td><td>Consistent, portable runtime packaging</td></tr>
+<tr><td>Orchestration</td><td>Kubernetes</td><td>Auto-scaling, self-healing, rolling deployments at scale</td></tr>
+<tr><td>CI/CD</td><td>Jenkins / GitHub Actions / GitLab CI</td><td>Automated build, test, and deployment pipelines</td></tr>
+<tr><td>Static analysis</td><td>SonarQube, Checkstyle, PMD</td><td>Code quality gates, catching bugs/smells before merge</td></tr>
+</table>
+
+<h3>21.1 A Practical "Full Toolbelt" application.properties</h3>
+<pre><code># Core
+spring.application.name=order-service
+server.port=8081
+
+# Database + migrations
+spring.datasource.url=jdbc:mysql://localhost:3306/orders
+spring.jpa.hibernate.ddl-auto=validate
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration
+
+# Connection pool
+spring.datasource.hikari.maximum-pool-size=20
+
+# Kafka
+spring.kafka.bootstrap-servers=localhost:9092
+spring.kafka.consumer.group-id=order-service-group
+
+# Redis cache
+spring.cache.type=redis
+spring.data.redis.host=localhost
+
+# Resilience4j
+resilience4j.circuitbreaker.instances.inventoryService.failure-rate-threshold=50
+
+# Observability
+management.endpoints.web.exposure.include=health,info,metrics,prometheus
+management.tracing.sampling.probability=1.0
+
+# Actuator
+management.endpoint.health.show-details=always</code></pre>
+
+<div class="tip"><b>Interview framing tip</b>When discussing any of these, briefly state the <b>problem it solves</b> before naming the tool ("we needed a way to guarantee no message is lost even if a downstream service is temporarily unavailable, so we used Kafka's consumer offset model plus a dead-letter topic for repeated failures") — this demonstrates engineering judgment, not just tool-name memorization.</div>
+
+<footer class="pagefoot">
+Experienced Spring Boot Developer — Interview &amp; Industry Guide. Pair this with the companion "Java &amp; Spring Boot — Complete Developer Notes" document for foundational concepts and full worked examples.
+</footer>
+</section>
+
+
+</main>
+
+<script>
+  const links = document.querySelectorAll('nav.sidebar a');
+  const sections = Array.from(links).map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+  function onScroll(){
+    let idx = 0;
+    const y = window.scrollY + 90;
+    sections.forEach((s,i)=>{ if(s && s.offsetTop <= y) idx = i; });
+    links.forEach(l=>l.classList.remove('active'));
+    if(links[idx]) links[idx].classList.add('active');
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+  document.getElementById('searchBox').addEventListener('input', function(e){
+    const q = e.target.value.toLowerCase();
+    links.forEach(l=>{ l.style.display = l.textContent.toLowerCase().includes(q) ? 'block' : 'none'; });
+  });
+</script>
+</body>
+</html>
