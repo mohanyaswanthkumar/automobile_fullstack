@@ -1,5 +1,0 @@
----
-# Master playbook — run this to deploy everything
-# Usage: ansible-playbook -i inventory/hosts.yml playbooks/deploy-all.yml -e @vars/secrets.yml
-- import_playbook: deploy-microservices.yml
-- import_playbook: deploy-monitoring.yml

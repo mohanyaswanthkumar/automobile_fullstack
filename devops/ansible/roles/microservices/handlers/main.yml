@@ -1,8 +1,0 @@
----
-- name: reload systemd
-  systemd: { daemon_reload: yes }
-  become: yes
-
-- name: restart service
-  systemd: { name: "{{ service_name }}", state: restarted }
-  become: yes
